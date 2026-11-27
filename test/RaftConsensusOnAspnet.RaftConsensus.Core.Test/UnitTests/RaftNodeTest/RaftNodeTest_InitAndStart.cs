@@ -45,23 +45,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
                 );
 
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-3d3b-0000-0000-000000000001");
-            RaftNode node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = nodeId ,
-                        ElectionTimeOutInterval = electionInterval ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 1 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(nodeId , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(nodeId , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
-                );
+            RaftNode node = CreateBlankTestNode(nodeId , 3 , electionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += SendVoteRequestToOtherNodes;
 
             Task nodeStart = node.StartAsync();
@@ -121,22 +105,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
                 = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
 
             // run node for initial data generation
-            RaftNode node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = logEntryStorage ,
-                        CustomRaftNodeMetadataPersistentStorage = raftNodeMetadataStorage ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntryStorage , raftNodeMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             Task round1 = node.StartAsync();
             AppendEntriesReply reply = node.HandleAppendEntries(
@@ -161,22 +131,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round1;
 
             // round two for actual test
-            node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = false ,
-                        CustomLogEntriesPersistentStorage = logEntryStorage ,
-                        CustomRaftNodeMetadataPersistentStorage = raftNodeMetadataStorage ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            node = RecreateTestNode(
+                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntryStorage , raftNodeMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             Task round2 = node.StartAsync();
             Assert.Equal(2 , node.CurrentTerm);
@@ -210,25 +166,11 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            FakeLogEntriesToxicStorage logEntriesStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
 
             // run node for initial data generation
-            RaftNode node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
-                );
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -246,22 +188,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round1;
 
             // round two for actual test
-            node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = false ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            node = RecreateTestNode(
+                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             Task round2 = node.StartAsync();
             reply = node.HandleVoteRequest(
@@ -321,24 +249,12 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            FakeLogEntriesToxicStorage logEntriesStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
 
             // run node for initial data generation
-            RaftNode node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = ElectionTimeoutInterval ,
-                        HeartBeatInterval = HeartBeatInterval ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
@@ -351,22 +267,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round1;
 
             // round two for actual test
-            node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = ElectionTimeoutInterval ,
-                        HeartBeatInterval = HeartBeatInterval ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            node = CreateBlankTestNode(
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
@@ -379,22 +281,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round2;
 
             // round three to double-check if it works
-            node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = ElectionTimeoutInterval ,
-                        HeartBeatInterval = HeartBeatInterval ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
+            node = CreateBlankTestNode(
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
@@ -470,23 +358,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
             // run node for initial data generation
-            RaftNode node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
-                );
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -504,23 +376,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round1;
 
             // round two for actual test
-            node = new RaftNode(
-                    new RaftNodeOptions
-                    {
-                        NodeId = node1Id ,
-                        ElectionTimeOutInterval = int.MaxValue ,
-                        HeartBeatInterval = int.MaxValue ,
-                        NodeCount = 3 ,
-                        RemoveExistData = true ,
-                        CustomLogEntriesPersistentStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                        CustomRaftNodeMetadataPersistentStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
-                    } ,
-                    new RaftNodeTraces
-                    {
-                        StandardTraceListeners = standardTraceListeners ,
-                        DebugTraceListeners = debugTraceListeners ,
-                    }
-                );
+            node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Task round2 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
