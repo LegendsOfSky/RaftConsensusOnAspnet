@@ -81,6 +81,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
     [Fact]
     private async Task ConstructorInit_RestartWithKeepExistData_RaftRestartAsFollowerNodeWithExistData()
     {
+        const int ElectionTimeoutInterval = int.MaxValue;
+        const int HeartBeatInterval = int.MaxValue;
         const string SecondGuidFragment = "29d3";
 
         Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
@@ -106,7 +108,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
 
             // run node for initial data generation
             RaftNode node = CreateBlankTestNode(
-                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntryStorage , raftNodeMetadataStorage , standardTraceListeners , debugTraceListeners
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , logEntryStorage , raftNodeMetadataStorage ,
+                    standardTraceListeners , debugTraceListeners
                 );
             Task round1 = node.StartAsync();
             AppendEntriesReply reply = node.HandleAppendEntries(
@@ -132,7 +135,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
 
             // round two for actual test
             node = RecreateTestNode(
-                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntryStorage , raftNodeMetadataStorage , standardTraceListeners , debugTraceListeners
+                    node1Id , 3 , HeartBeatInterval , ElectionTimeoutInterval , logEntryStorage , raftNodeMetadataStorage ,
+                    standardTraceListeners , debugTraceListeners
                 );
             Task round2 = node.StartAsync();
             Assert.Equal(2 , node.CurrentTerm);
@@ -145,6 +149,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
     [Fact]
     private async Task ConstructorInit_RestartWithKeepExistData_RaftRestartWithVoteInfoRestored()
     {
+        const int ElectionTimeoutInterval = int.MaxValue;
+        const int HeartBeatInterval = int.MaxValue;
         const string SecondGuidFragment = "b50f";
 
         Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
@@ -170,7 +176,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
 
             // run node for initial data generation
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -189,7 +195,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
 
             // round two for actual test
             node = RecreateTestNode(
-                    node1Id , 3 , int.MaxValue , int.MaxValue   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , logEntriesStorage , raftMetadataStorage ,
+                    standardTraceListeners , debugTraceListeners
                 );
             Task round2 = node.StartAsync();
             reply = node.HandleVoteRequest(
@@ -335,6 +342,8 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
     [Fact]
     private async Task ConstructorInit_RestartWithRemoveExistData_RaftRestartWithoutVoteInfoRestored()
     {
+        const int ElectionTimeoutInterval = int.MaxValue;
+        const int HeartBeatInterval = int.MaxValue;
         const string SecondGuidFragment = "bca1";
 
         Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
@@ -358,7 +367,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
             // run node for initial data generation
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -376,7 +385,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await round1;
 
             // round two for actual test
-            node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             Task round2 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
