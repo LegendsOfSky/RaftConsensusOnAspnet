@@ -80,20 +80,7 @@ public class RaftNodeTest_Base
             Task nodeStart = node.StartAsync();
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
-            node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        LeaderCommit = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
@@ -129,20 +116,7 @@ public class RaftNodeTest_Base
             Task nodeStart = node.StartAsync();
             await nodeBecomeLeaderTcs.Task;
             Assert.Equal(NodeRole.Leader , node.Role);
-            node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        LeaderCommit = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
@@ -220,18 +194,7 @@ public class RaftNodeTest_Base
             Task nodeStart = node.StartAsync();
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
-            node.HandleVoteRequest(
-                    new VoteRequestArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        RequesterLastLogIndex = 0 ,
-                        RequesterLastLogTerm = 0 ,
-                    }
-                );
+            SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
@@ -267,18 +230,7 @@ public class RaftNodeTest_Base
             Task nodeStart = node.StartAsync();
             await nodeBecomeLeaderTcs.Task;
             Assert.Equal(NodeRole.Leader , node.Role);
-            node.HandleVoteRequest(
-                    new VoteRequestArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        RequesterLastLogIndex = 0 ,
-                        RequesterLastLogTerm = 0 ,
-                    }
-                );
+            SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
@@ -613,20 +565,7 @@ public class RaftNodeTest_Base
             Task nodeStart = node.StartAsync();
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
-            node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm ,
-
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        LeaderCommit = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            SendHeartBeat(node , node2Id , node.CurrentTerm);
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
@@ -1004,6 +943,7 @@ public class RaftNodeTest_Base
     #endregion
 
     #region Helper Function
+
     protected static RaftNode CreateBlankTestNode(Guid nodeId , int nodeCount , int electionTimeoutInterval , int heartBeatInterval ,
                                                   TraceListener[] standardTraceListeners , TraceListener[] debugTraceListeners)
         => CreateBlankTestNode(
@@ -1074,5 +1014,22 @@ public class RaftNodeTest_Base
                     DebugTraceListeners = debugTraceListeners ,
                 }
             );
+
+    /// <summary> Sends heart beat signal only via append entries RPC with no content. </summary>
+    /// <remarks> <b>REMARKS:</b> It mimics heart beat signal under ideal cases. </remarks>
+    protected static AppendEntriesReply SendHeartBeat(RaftNode node , Guid requesterId , int term)
+        => node.HandleAppendEntries(
+            new AppendEntriesArgs
+            {
+                RequestId = Guid.NewGuid() ,
+                RequesterId = requesterId ,
+                RequesterTerm = term ,
+                ReceiverId = node.NodeId ,
+
+                LeaderCommit     = node.LogEntries.Count - 1 ,
+                PreviousLogIndex = node.LogEntries.Count - 1 ,
+                PreviousLogTerm  = node.LogEntries[^1].Term ,
+                Entries = [] ,
+            });
     #endregion
 }

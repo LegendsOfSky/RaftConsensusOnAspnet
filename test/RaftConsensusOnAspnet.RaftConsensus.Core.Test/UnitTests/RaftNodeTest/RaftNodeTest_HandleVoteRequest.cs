@@ -251,20 +251,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest_Base
             Assert.True(appendEntriesReply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(2 , node.CurrentTerm);
             Assert.Equal(4 , node.LogEntries.Count);
-            appendEntriesReply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = 2 ,
-
-                        LeaderCommit = node.LogEntries.Count     - 1 ,
-                        PreviousLogIndex = node.LogEntries.Count - 1 ,
-                        PreviousLogTerm = node.LogEntries[^1].Term ,
-                        Entries = [] ,
-                    }
-                );
+            appendEntriesReply = SendHeartBeat(node , node2Id , 2);
             Assert.True(appendEntriesReply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(2 , node.CurrentTerm);
             Assert.Equal(4 , node.LogEntries.Count);

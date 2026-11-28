@@ -250,20 +250,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest_Base
             Assert.Empty(node.LogEntries);
 
             Task nodeStart = node.StartAsync();
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            reply = SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(1 , node.CurrentTerm);
 
@@ -301,37 +288,11 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest_Base
             Assert.Empty(node.LogEntries);
 
             Task nodeStart = node.StartAsync();
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            reply = SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(1 , node.CurrentTerm);
 
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm - 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            reply = SendHeartBeat(node , node2Id , node.CurrentTerm - 1);
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeed.");
 
             node.Stop();
@@ -453,20 +414,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest_Base
             Assert.Empty(node.LogEntries);
 
             Task nodeStart = node.StartAsync();
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        RequestId = Guid.NewGuid() ,
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = node.CurrentTerm + 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries = [] ,
-                    }
-                );
+            reply = SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(1 , node.CurrentTerm);
 
