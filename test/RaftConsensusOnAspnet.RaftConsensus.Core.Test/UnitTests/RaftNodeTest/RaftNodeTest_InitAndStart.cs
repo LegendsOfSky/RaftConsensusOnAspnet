@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Threading.Channels;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Models;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 
@@ -17,61 +18,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
     public RaftNodeTest_InitAndStart(ITestOutputHelper testOutputIn) : base(testOutputIn) { }
 
-
-    [Theory]
-    [InlineData(1000)]
-    [InlineData(1500)]
-    [InlineData(2000)]
-    [InlineData(2500)]
-    private async Task ConstructorInit_ElectionTimeoutInit_StartElectionAfterNodeStartAtSpecificInterval(int electionInterval)
-    {
-        Task waitUnitTestTimeout = Task.Delay(
-                (electionInterval + ExtendedPeriod) * OvertimeFactor ,
-                TestContext.Current.CancellationToken
-            );
-        Task test = PerformTest();
-        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
-        Assert.True(test == completeTask , OverTimeMessage);
-        await test;
-        return;
-
-
-        async Task PerformTest()
-        {
-            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            InitTraces(
-                    nameof(ConstructorInit_ElectionTimeoutInit_StartElectionAfterNodeStartAtSpecificInterval) , electionInterval.ToString() ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-
-            Guid nodeId = Guid.Parse($"{InitialGuidFragment}-3d3b-0000-0000-000000000001");
-            RaftNode node = CreateBlankTestNode(nodeId , 3 , electionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
-            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
-            {
-                nodeBecomeElectionTcs.SetResult();
-                node.Stop();
-                return Task.CompletedTask;
-            };
-
-            Task nodeStart = node.StartAsync();
-            Task waitUntilExpectTime = Task.Delay(electionInterval);
-
-            DateTime expectTime = DateTime.MinValue , actualTime = DateTime.MinValue;
-            List<Task> tasks = [waitUntilExpectTime , nodeBecomeElectionTcs.Task];
-            while (expectTime == DateTime.MinValue || actualTime == DateTime.MinValue)
-            {
-                Task completedTask = await Task.WhenAny(tasks);
-                if (completedTask == waitUntilExpectTime)
-                    expectTime = DateTime.Now;
-                else if (completedTask == nodeBecomeElectionTcs.Task)
-                    actualTime = DateTime.Now;
-                tasks.Remove(completedTask);
-            }
-
-            Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
-            await nodeStart;
-        }
-    }
 
     #region Restart With/Without Existing Data
     [Fact]
@@ -370,4 +316,98 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
         }
     }
     #endregion
+
+    [Theory]
+    [InlineData(1000)]
+    [InlineData(1500)]
+    [InlineData(2000)]
+    [InlineData(2500)]
+    private async Task ConstructorInit_ElectionTimeoutInit_StartElectionAfterNodeStartAtSpecificInterval(int electionInterval)
+    {
+        Task waitUnitTestTimeout = Task.Delay(
+                (electionInterval + ExtendedPeriod) * OvertimeFactor ,
+                TestContext.Current.CancellationToken
+            );
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            InitTraces(
+                    nameof(ConstructorInit_ElectionTimeoutInit_StartElectionAfterNodeStartAtSpecificInterval) , electionInterval.ToString() ,
+                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
+                );
+
+            Guid nodeId = Guid.Parse($"{InitialGuidFragment}-3d3b-0000-0000-000000000001");
+            RaftNode node = CreateBlankTestNode(nodeId , 3 , electionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
+            {
+                nodeBecomeElectionTcs.SetResult();
+                node.Stop();
+                return Task.CompletedTask;
+            };
+
+            Task nodeStart = node.StartAsync();
+            Task waitUntilExpectTime = Task.Delay(electionInterval);
+
+            DateTime expectTime = DateTime.MinValue , actualTime = DateTime.MinValue;
+            List<Task> tasks = [waitUntilExpectTime , nodeBecomeElectionTcs.Task];
+            while (expectTime == DateTime.MinValue || actualTime == DateTime.MinValue)
+            {
+                Task completedTask = await Task.WhenAny(tasks);
+                if (completedTask == waitUntilExpectTime)
+                    expectTime = DateTime.Now;
+                else if (completedTask == nodeBecomeElectionTcs.Task)
+                    actualTime = DateTime.Now;
+                tasks.Remove(completedTask);
+            }
+
+            Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task StartAsync_FollowerNoHeartBeatOrVoteRequestBeforeElectionTimeout_BecomeCandidate()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "94a1";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            TaskCompletionSource nodeTimeoutTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            InitTraces(
+                    nameof(StartAsync_FollowerNoHeartBeatOrVoteRequestBeforeElectionTimeout_BecomeCandidate) , null ,
+                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
+                );
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 1 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
+            {
+                nodeTimeoutTcs.SetResult();
+                return Task.CompletedTask;
+            };
+
+            Task nodeStart = node.StartAsync();
+            await nodeTimeoutTcs.Task;
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            node.Stop();
+            await nodeStart;
+        }
+    }
 }
