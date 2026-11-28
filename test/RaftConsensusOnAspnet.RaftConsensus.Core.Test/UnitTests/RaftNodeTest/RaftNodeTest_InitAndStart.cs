@@ -46,7 +46,12 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
 
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-3d3b-0000-0000-000000000001");
             RaftNode node = CreateBlankTestNode(nodeId , 3 , electionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
-            node.SendVoteRequestToOtherNodes += SendVoteRequestToOtherNodes;
+            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
+            {
+                nodeBecomeElectionTcs.SetResult();
+                node.Stop();
+                return Task.CompletedTask;
+            };
 
             Task nodeStart = node.StartAsync();
             Task waitUntilExpectTime = Task.Delay(electionInterval);
@@ -65,15 +70,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
 
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
             await nodeStart;
-            return;
-
-
-            Task SendVoteRequestToOtherNodes(Guid requestId , Guid requesterId , int lastLogIndex , int lastLogTerm)
-            {
-                nodeBecomeElectionTcs.SetResult();
-                node.Stop();
-                return Task.CompletedTask;
-            }
         }
     }
 
@@ -263,8 +259,10 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             RaftNode node = CreateBlankTestNode(
                     node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
-            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
-            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
+                    node , [node2Id , node3Id] , null , async (_ , _ , _ , _ , _) => await entriesAppended.Writer.WriteAsync(true)
+                );
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
             Task round1 = node.StartAsync();
@@ -277,8 +275,10 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             node = CreateBlankTestNode(
                     node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
-            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
-            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
+                    node , [node2Id , node3Id] , null , async (_ , _ , _ , _ , _) => await entriesAppended.Writer.WriteAsync(true)
+                );
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
             Task round2 = node.StartAsync();
@@ -291,8 +291,10 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             node = CreateBlankTestNode(
                     node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
                 );
-            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesFunc(node);
-            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunc(node);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
+                    node , [node2Id , node3Id] , null , async (_ , _ , _ , _ , _) => await entriesAppended.Writer.WriteAsync(true)
+                );
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
             Task round3 = node.StartAsync();
@@ -300,42 +302,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest_Base
             await entriesAppended.Reader.ReadAsync();
             node.Stop();
             await round3;
-
-            return;
-
-
-            Func<Guid , Guid , int , int , Task> CreateSendVoteRequestToOtherNodesFunc(RaftNode nodeIn)
-                => async (requestId ,  requesterId ,  _ ,  _) =>
-                {
-                    VoteRequestReply replyTemplate = new VoteRequestReply
-                    {
-                        RequestId = requestId ,
-                        ReceiverId = requesterId ,
-                        ReplierTerm = node.CurrentTerm ,
-
-                        TermOfRequest = node.CurrentTerm ,
-                        VoteGranted = true ,
-                    };
-                    await nodeIn.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
-                    await nodeIn.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node3Id });
-                };
-
-            Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task> CreateAppendEntriesToOtherNodesFunc(RaftNode nodeIn)
-                => async (requestId ,  requesterId ,  _ , logEntries ,  _) =>
-                {
-                    AppendEntriesReply replyTemplate = new AppendEntriesReply
-                    {
-                        RequestId = requestId ,
-                        ReceiverId = requesterId ,
-                        ReplierTerm = node.CurrentTerm ,
-
-                        AppendSuccess = true ,
-                        MatchIndex = logEntries.Count - 1 ,
-                    };
-                    await nodeIn.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
-                    await nodeIn.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node3Id });
-                    await entriesAppended.Writer.WriteAsync(true);
-                };
         }
     }
 
