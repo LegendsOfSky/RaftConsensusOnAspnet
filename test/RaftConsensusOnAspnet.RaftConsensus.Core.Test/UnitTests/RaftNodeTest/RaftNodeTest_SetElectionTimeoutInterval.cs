@@ -1,7 +1,5 @@
 ﻿using System.Diagnostics;
 using System.Threading.Channels;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
@@ -9,7 +7,7 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_SetElectionTimeoutInterval))]
 [CollectionDefinition($"{nameof(RaftNode.SetElectionTimeoutInterval)} test for RaftConsensusOnAspnet.RaftConsensus.Core.RaftNode")]
-public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest_Base
+public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
 {
     private const string InitialGuidFragment = "6c320080";
 

@@ -8,7 +8,7 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_HandleVoteRequest))]
 [CollectionDefinition($"{nameof(RaftNode.HandleVoteRequest)} test for RaftConsensusOnAspnet.RaftConsensus.Core.RaftNode")]
-public class RaftNodeTest_HandleVoteRequest : RaftNodeTest_Base
+public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 {
     private const string InitialGuidFragment = "bc516d81";
 
