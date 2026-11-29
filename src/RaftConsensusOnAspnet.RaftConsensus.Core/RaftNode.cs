@@ -298,61 +298,6 @@ public class RaftNode
     #endregion
 
     #region Inter-node API
-    public VoteRequestReply HandleVoteRequest(VoteRequestArgs args)
-    {
-        string routePrefix = ComputeRoutePrefix(NodeId , args.ReceiverId , args.RequesterId);
-        string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"HandleVoteRequest",-20}>";
-        debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN");
-        debugTrace.TraceInformation($"{loggingPrefix}: Handle vote request from node {GetDebugNodeIntId(args.RequesterId)}");
-        standardTrace.TraceInformation($"Handle vote request from node {args.RequesterId}");
-
-        VoteRequestReply reply = new VoteRequestReply
-        {
-            ReceiverId = args.RequesterId ,
-            ReplierId = NodeId ,
-            ReplierTerm = CurrentTerm ,
-            TermOfRequest = args.RequesterTerm ,
-            VoteGranted = false ,
-        };
-
-        /* ignore request when receiver is incorrect */
-        if (args.ReceiverId != NodeId)
-        {
-            debugTrace.TraceInformation($"{loggingPrefix}: Incorrect receiver (actual: {args.ReceiverId}). Request will be ignored.");
-            return reply;
-        }
-
-        /* reject when requester has lower term */
-        if (args.RequesterTerm < CurrentTerm)
-        {
-            debugTrace.TraceInformation($"{loggingPrefix}: Requester has lower term ({args.RequesterTerm}), vote request rejected.");
-            return reply;
-        }
-
-        if (args.RequesterTerm > CurrentTerm)
-            AdjustNodeStateInVoteRequest(args  , reply , loggingPrefix);
-
-        /* reject when this node has vote for others */
-        if (VoteInfo.TermOfVote == CurrentTerm && VoteInfo.VoteFor != Guid.Empty && VoteInfo.VoteFor != args.RequesterId)
-        {
-            debugTrace.TraceInformation($"{loggingPrefix}: This node has voted for other node ({GetDebugNodeIntId(VoteInfo.VoteFor)}), vote request rejected.");
-            return reply;
-        }
-
-        if (commitIndex <= args.RequesterLastLogIndex && persistentLogEntriesStorage[commitIndex].Term <= args.RequesterLastLogTerm)
-        {
-            debugTrace.TraceInformation($"{loggingPrefix}: Vote granted because log of requester is as update as this node.");
-            VoteInfo = (args.RequesterId , CurrentTerm);
-            return reply with { VoteGranted = true };
-        }
-
-        debugTrace.TraceInformation(
-                "{0}: By default, reject vote request (thisCommitIndex {1}, otherCommitIndex {2}, thisLastTerm {3}, otherLastTerm {4})." ,
-                loggingPrefix , commitIndex , args.RequesterLastLogIndex , persistentLogEntriesStorage[commitIndex].Term , args.RequesterLastLogTerm
-            );
-        return reply;
-    }
-
     public AppendEntriesReply HandleAppendEntries(AppendEntriesArgs args)
     {
         string routePrefix = ComputeRoutePrefix(NodeId , args.ReceiverId , args.RequesterId);
@@ -432,6 +377,61 @@ public class RaftNode
         reply.MatchIndex = args.PreviousLogIndex + args.Entries.Count;
         standardTrace.TraceInformation($"Append entries success (matchIndex = {reply.MatchIndex}).");
         debugTrace.TraceInformation($"{loggingPrefix}: Append entries success (matchIndex = {reply.MatchIndex}).");
+        return reply;
+    }
+
+    public VoteRequestReply HandleVoteRequest(VoteRequestArgs args)
+    {
+        string routePrefix = ComputeRoutePrefix(NodeId , args.ReceiverId , args.RequesterId);
+        string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"HandleVoteRequest",-20}>";
+        debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN");
+        debugTrace.TraceInformation($"{loggingPrefix}: Handle vote request from node {GetDebugNodeIntId(args.RequesterId)}");
+        standardTrace.TraceInformation($"Handle vote request from node {args.RequesterId}");
+
+        VoteRequestReply reply = new VoteRequestReply
+        {
+            ReceiverId = args.RequesterId ,
+            ReplierId = NodeId ,
+            ReplierTerm = CurrentTerm ,
+            TermOfRequest = args.RequesterTerm ,
+            VoteGranted = false ,
+        };
+
+        /* ignore request when receiver is incorrect */
+        if (args.ReceiverId != NodeId)
+        {
+            debugTrace.TraceInformation($"{loggingPrefix}: Incorrect receiver (actual: {args.ReceiverId}). Request will be ignored.");
+            return reply;
+        }
+
+        /* reject when requester has lower term */
+        if (args.RequesterTerm < CurrentTerm)
+        {
+            debugTrace.TraceInformation($"{loggingPrefix}: Requester has lower term ({args.RequesterTerm}), vote request rejected.");
+            return reply;
+        }
+
+        if (args.RequesterTerm > CurrentTerm)
+            AdjustNodeStateInVoteRequest(args  , reply , loggingPrefix);
+
+        /* reject when this node has vote for others */
+        if (VoteInfo.TermOfVote == CurrentTerm && VoteInfo.VoteFor != Guid.Empty && VoteInfo.VoteFor != args.RequesterId)
+        {
+            debugTrace.TraceInformation($"{loggingPrefix}: This node has voted for other node ({GetDebugNodeIntId(VoteInfo.VoteFor)}), vote request rejected.");
+            return reply;
+        }
+
+        if (commitIndex <= args.RequesterLastLogIndex && persistentLogEntriesStorage[commitIndex].Term <= args.RequesterLastLogTerm)
+        {
+            debugTrace.TraceInformation($"{loggingPrefix}: Vote granted because log of requester is as update as this node.");
+            VoteInfo = (args.RequesterId , CurrentTerm);
+            return reply with { VoteGranted = true };
+        }
+
+        debugTrace.TraceInformation(
+                "{0}: By default, reject vote request (thisCommitIndex {1}, otherCommitIndex {2}, thisLastTerm {3}, otherLastTerm {4})." ,
+                loggingPrefix , commitIndex , args.RequesterLastLogIndex , persistentLogEntriesStorage[commitIndex].Term , args.RequesterLastLogTerm
+            );
         return reply;
     }
     #endregion
