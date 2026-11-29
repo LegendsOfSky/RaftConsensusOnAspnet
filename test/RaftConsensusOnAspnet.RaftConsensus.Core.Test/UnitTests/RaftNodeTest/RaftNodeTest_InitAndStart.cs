@@ -37,18 +37,18 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             FakeLogEntriesToxicStorage logEntryStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
             FakeRaftNodeMetadataToxicStorage raftNodeMetadataStorage
                 = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
-
-            // run node for initial data generation
             RaftNode node = CreateBlankTestNode(
                     node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , logEntryStorage , raftNodeMetadataStorage ,
                     standardTraceListeners , debugTraceListeners
                 );
+
+            // run node for initial data generation
             Task round1 = node.StartAsync();
             AppendEntriesReply reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
@@ -102,15 +102,15 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
         {
             VoteRequestReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             FakeLogEntriesToxicStorage logEntriesStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
             FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
 
             // run node for initial data generation
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -154,6 +154,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                     }
                 );
             Assert.False(reply.VoteGranted);
+
             node.Stop();
             await round2;
         }
@@ -179,11 +180,11 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> entriesAppended = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<bool> entriesAppended = Channel.CreateUnbounded<bool>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             FakeLogEntriesToxicStorage logEntriesStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
             FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
 
@@ -232,6 +233,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             Task round3 = node.StartAsync();
             await entriesAppended.Reader.ReadAsync();
             await entriesAppended.Reader.ReadAsync();
+
             node.Stop();
             await round3;
         }
@@ -256,13 +258,14 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
         {
             VoteRequestReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
             // run node for initial data generation
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+
             Task round1 = node.StartAsync();
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
@@ -292,6 +295,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                     }
                 );
             Assert.True(reply.VoteGranted);
+
             node.Stop();
             await round2;
         }
@@ -318,10 +322,10 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
         async Task PerformTest()
         {
-            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-3d3b-0000-0000-000000000001");
+            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(nodeId , 3 , electionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
@@ -332,7 +336,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
             Task nodeStart = node.StartAsync();
             Task waitUntilExpectTime = Task.Delay(electionInterval);
-
             DateTime expectTime = DateTime.MinValue , actualTime = DateTime.MinValue;
             List<Task> tasks = [waitUntilExpectTime , nodeBecomeElectionTcs.Task];
             while (expectTime == DateTime.MinValue || actualTime == DateTime.MinValue)
@@ -344,8 +347,9 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                     actualTime = DateTime.Now;
                 tasks.Remove(completedTask);
             }
-
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
+
+            // node stopped when sending vote request to other nodes
             await nodeStart;
         }
     }
@@ -367,10 +371,10 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
 
         async Task PerformTest()
         {
-            TaskCompletionSource nodeTimeoutTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            TaskCompletionSource nodeTimeoutTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 1 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
@@ -381,6 +385,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             Task nodeStart = node.StartAsync();
             await nodeTimeoutTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
+
             node.Stop();
             await nodeStart;
         }

@@ -17,6 +17,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
     public RaftNodeTest_HandleAppendEntries(ITestOutputHelper testOutputIn) : base(testOutputIn) { }
 
+
     #region Test over `AppendEntries RPC Receiver Implementation 1`, as written in Raft specification
     [Fact]
     private async Task HandleAppendEntries_RequesterTermEqualToRequestee_ReplyAppendSuccess()
@@ -35,10 +36,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
@@ -82,10 +83,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
@@ -117,13 +118,14 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
+
             Task nodeStart = node.StartAsync();
             reply = SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
@@ -156,9 +158,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
 
             Assert.Equal(0 , node.CurrentTerm);
@@ -232,10 +235,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
@@ -284,9 +287,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
@@ -381,10 +385,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         {
             AppendEntriesReply reply;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.Empty(node.LogEntries);
@@ -437,9 +441,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             FakeLogEntriesToxicStorage logStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
             RaftNode node = CreateBlankTestNode(
                     node1Id , 3 , int.MaxValue , int.MaxValue ,
@@ -447,7 +452,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                     standardTraceListeners , debugTraceListeners
                 );
             Assert.Equal(0 , node.CurrentTerm);
-            Assert.InRange(node.LogEntries.Count , 0 , 1);  // either no log entries or an initial log entry as specified in original paper
+            Assert.InRange(node.LogEntries.Count , 0 , 1);  // either no log entries or an initial log entry created as specified in original paper
 
             Task nodeStart = node.StartAsync();
             await Task.Delay(50);
@@ -488,11 +493,11 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.InRange(node.LogEntries.Count , 0 , 1);  // either no log entries or an initial log entry as specified in original paper
@@ -534,9 +539,10 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             Assert.Equal(0 , node.CurrentTerm);
             Assert.InRange(node.LogEntries.Count , 0 , 1);
@@ -595,11 +601,11 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnCandidateNode()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(
                     node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval ,
                     standardTraceListeners , debugTraceListeners
@@ -624,12 +630,12 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnLeaderNode()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
             TaskCompletionSource nodeBecomeLeaderTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) =>
             {

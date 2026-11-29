@@ -32,7 +32,7 @@ public class RaftNodeTest
             RaftNode node , Guid[] replierIds ,
             Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
             Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
-        => async (requestId ,  requesterId ,  commitIndex ,  logEntries ,  nextIndexes) =>
+        => async (requestId , requesterId , commitIndex , logEntries , nextIndexes) =>
         {
             if (preAppendCallbackFunction is not null)
                 await preAppendCallbackFunction.Invoke(requestId , requesterId , commitIndex , logEntries , nextIndexes);
@@ -58,7 +58,7 @@ public class RaftNodeTest
             RaftNode node , Guid[] replierIds , Func<Task<bool>> isAppendSuccessCallbackFunction ,
             Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
             Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
-        => async (requestId ,  requesterId ,  commitIndex ,  logEntries ,  nextIndexes) =>
+        => async (requestId , requesterId , commitIndex , logEntries , nextIndexes) =>
         {
             if (preAppendCallbackFunction is not null)
                 await preAppendCallbackFunction.Invoke(requestId , requesterId , commitIndex , logEntries , nextIndexes);
@@ -82,7 +82,7 @@ public class RaftNodeTest
     protected static Func<Guid , Guid , int , int , Task> CreateSendVoteRequestToOtherNodesWithAlwaysRejectedFunction(
         RaftNode node , Guid[] replierIds ,
         Func<Guid , Guid , int , int , Task>? preAppendCallbackFunction , Func<Guid , Guid , int , int , Task>? postAppendCallbackFunction)
-        => async (requestId ,  requesterId ,  lastLogIndex ,  lastLogTerm) =>
+        => async (requestId , requesterId , lastLogIndex , lastLogTerm) =>
         {
             if (preAppendCallbackFunction is not null)
                 await preAppendCallbackFunction.Invoke(requestId , requesterId , lastLogIndex , lastLogTerm);
@@ -105,7 +105,7 @@ public class RaftNodeTest
     protected static Func<Guid , Guid , int , int , Task> CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
         RaftNode node , Guid[] replierIds ,
         Func<Guid , Guid , int , int , Task>? preAppendCallbackFunction , Func<Guid , Guid , int , int , Task>? postAppendCallbackFunction)
-        => async (requestId ,  requesterId ,  lastLogIndex ,  lastLogTerm) =>
+        => async (requestId , requesterId , lastLogIndex , lastLogTerm) =>
         {
             if (preAppendCallbackFunction is not null)
                 await preAppendCallbackFunction.Invoke(requestId , requesterId , lastLogIndex , lastLogTerm);

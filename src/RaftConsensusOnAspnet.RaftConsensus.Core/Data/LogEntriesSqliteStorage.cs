@@ -48,7 +48,6 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
     }
 
 
-
     #region Interface implementations
     public void Add(LogEntry entry) => AddRange([entry]);
 

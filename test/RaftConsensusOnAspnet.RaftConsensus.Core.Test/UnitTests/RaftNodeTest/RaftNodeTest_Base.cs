@@ -38,11 +38,11 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
@@ -57,7 +57,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             AppendEntriesReply reply = SendHeartBeat(node , node2Id , node.CurrentTerm);
             Assert.True(reply.AppendSuccess , "Expect append success, but failed.");
             await Task.Delay(DatabaseCommitBufferPeriod);
-            Assert.Equal(NodeRole.Follower , node.Role);  // FIXME sometime be come candidate
+            Assert.Equal(NodeRole.Follower , node.Role);
 
             node.Stop();
             await nodeStart;
@@ -89,11 +89,11 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest(bool voteGranted)
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) => Task.CompletedTask;
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
@@ -143,14 +143,14 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
             Guid node4Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000004");
             Guid node5Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000005");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
@@ -210,14 +210,14 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
             Guid node4Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000004");
             Guid node5Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000005");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
@@ -277,8 +277,9 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             await Assert.ThrowsAsync<ArgumentNullException>(node.StartAsync);
         }
@@ -301,12 +302,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
@@ -322,6 +323,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
+
             node.Stop();
             await nodeStart;
         }
@@ -344,12 +346,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysRejectedFunction(
                     node , [node2Id , node3Id] , async (_ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true) , null
@@ -360,6 +362,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
+
             node.Stop();
             await nodeStart;
         }
@@ -382,12 +385,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
@@ -403,6 +406,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
+
             node.Stop();
             await nodeStart;
         }
@@ -425,11 +429,11 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
                     node , [node2Id] , async (_ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true) , null
@@ -440,6 +444,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
+
             node.Stop();
             await nodeStart;
         }
@@ -462,10 +467,10 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += async Task (_ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
 
@@ -474,6 +479,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
+
             node.Stop();
             await nodeStart;
         }
@@ -498,12 +504,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
             TaskCompletionSource appendEntriesRequestSentTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) =>
             {
@@ -538,12 +544,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
                     node , [] , async Task (_ , _ , commitIndex , logEntries , _) =>
@@ -604,11 +610,11 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
 
@@ -635,13 +641,13 @@ public class RaftNodeTest_Base : RaftNodeTest
         {
             IReadOnlyDictionary<Guid , int> nextIndexes;
 
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
-            Channel<IReadOnlyDictionary<Guid , int>> nextIndexesFromNode = Channel.CreateUnbounded<IReadOnlyDictionary<Guid , int>>();
             Channel<bool> appendRequestSuccessOrNot = Channel.CreateUnbounded<bool>();
+            Channel<IReadOnlyDictionary<Guid , int>> nextIndexesFromNode = Channel.CreateUnbounded<IReadOnlyDictionary<Guid , int>>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesFunction(
                     node , [node2Id , node3Id] , async () => await appendRequestSuccessOrNot.Reader.ReadAsync() ,
@@ -699,13 +705,13 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
                     node , [node2Id , node3Id] , async Task (_ ,  _ ,  commitIndex ,  _ ,  _) => await commitIndexChannel.Writer.WriteAsync(commitIndex) , null
                 );
@@ -759,12 +765,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
             Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
                     node , [node2Id , node3Id] , async Task (_ ,  _ ,  commitIndex ,  _ ,  _) =>
@@ -810,7 +816,10 @@ public class RaftNodeTest_Base : RaftNodeTest
         const int HeartBeatInterval = 500;
         const string SecondGuidFragment = "0466";
 
-        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + HeartBeatInterval * 3 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task waitUnitTestTimeout = Task.Delay(
+                (ElectionTimeoutInterval * 2 + HeartBeatInterval * 3 + ExtendedPeriod) * OvertimeFactor ,
+                TestContext.Current.CancellationToken
+            );
         Task test = PerformTest();
         Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
         Assert.True(test == completeTask , OverTimeMessage);
@@ -820,12 +829,12 @@ public class RaftNodeTest_Base : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
 
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
                     node , [] , async Task (requestId , _ , commitIndex , logEntries , _) =>
@@ -837,7 +846,7 @@ public class RaftNodeTest_Base : RaftNodeTest
                             ReceiverId = node.NodeId ,
 
                             AppendSuccess = true ,
-                            MatchIndex = logEntries.Count,
+                            MatchIndex = logEntries.Count ,
                         };
                         await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
                         await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node3Id });

@@ -98,9 +98,8 @@ public class RaftNode
         if (!Directory.Exists(options.DatabaseDirectory))
             Directory.CreateDirectory(options.DatabaseDirectory);
 
-        NodeId = options.NodeId ?? Guid.NewGuid();
-
         #region Initialize basic raft fields/properties
+        NodeId = options.NodeId ?? Guid.NewGuid();
         Role = NodeRole.Follower;
         nodeCount = options.NodeCount;
         commitIndex = 0;
