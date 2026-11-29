@@ -37,14 +37,10 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
 
         async Task PerformTest()
         {
-            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            InitTraces(
-                    nameof(SetElectionTimeoutInterval_ElectionTimeoutChangedAtFollowerPhase_UseNewTimerToWaitForHeartBeatSignal) , electionInterval.ToString() ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-b568-0000-0000-000000000001");
             RaftNode node = CreateBlankTestNode(nodeId , 1 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeElectionTcs.SetResult();
@@ -97,11 +93,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
         async Task PerformTest()
         {
             Channel<DateTime> voteRequestTimeStamp = Channel.CreateUnbounded<DateTime>();
-            InitTraces(
-                    nameof(SetElectionTimeoutInterval_ElectionTimeoutChangedAtCandidatePhase_UseNewTimerToWaitForResponseBeforeTimeout) ,
-                    electionInterval.ToString() , out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-b5df-0000-0000-000000000001");
             RaftNode node = CreateBlankTestNode(nodeId , 1 , InitialElectionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += async (_ , _ , _ , _) =>
@@ -148,14 +140,11 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
-            InitTraces(
-                    nameof(SetElectionTimeoutInterval_ElectionTimeoutChangedAtLeaderPhase_DoNothing) , electionInterval.ToString() ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
 
             RaftNode node = CreateBlankTestNode(node1Id , 3 , InitialElectionInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) =>

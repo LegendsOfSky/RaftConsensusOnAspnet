@@ -38,14 +38,10 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
-            InitTraces(
-                    nameof(SetHeartBeatInterval_HeartBeatIntervalChangedAtFollowerPhase_DoNothing) , heartBeatInterval.ToString() ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-bf66-0000-0000-000000000001");
             RaftNode node = CreateBlankTestNode(nodeId , 3 , ElectionInterval , InitialHeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
             node.SendVoteRequestToOtherNodes += async (_ , _ , _ , _) =>
             {
                 await timestamp.Writer.WriteAsync(DateTime.Now);
@@ -89,14 +85,10 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
-            InitTraces(
-                    nameof(SetHeartBeatInterval_HeartBeatIntervalChangedAtCandidatePhase_DoNothing) , heartBeatInterval.ToString() ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-6f8f-0000-0000-000000000001");
             RaftNode node = CreateBlankTestNode(nodeId , 3 , ElectionInterval , InitialHeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
             node.SendVoteRequestToOtherNodes += async (_ , _ , _ , _) =>
             {
                 await timestamp.Writer.WriteAsync(DateTime.Now);
@@ -139,16 +131,12 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
 
         async Task PerformTest()
         {
-            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
-            InitTraces(
-                    nameof(SetHeartBeatInterval_HeartBeatIntervalChangedAtLeaderPhase_RestartHeartBeatTimerAndSendHeartBeatAfterNewTimerEnd) ,
-                    heartBeatInterval.ToString() , out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-27f4-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-27f4-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-27f4-0000-0000-000000000003");
-
             RaftNode node = CreateBlankTestNode(node1Id , 3 , InitialElectionInterval , InitialHeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            Channel<DateTime> timestamp = Channel.CreateUnbounded<DateTime>();
             node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) =>
             {
                 await timestamp.Writer.WriteAsync(DateTime.Now);

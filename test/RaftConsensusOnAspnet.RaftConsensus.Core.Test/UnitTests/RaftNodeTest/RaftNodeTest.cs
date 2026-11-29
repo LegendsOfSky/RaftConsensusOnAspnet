@@ -193,20 +193,6 @@ public class RaftNodeTest
                 }
             );
 
-    protected void InitTraces(string testName , string? parameter , out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners)
-    {
-        string fileName = $"{testName}{(parameter is null ? "" : $"_{parameter}")}.log";
-        standardTraceListeners =
-        [
-            new AlignedTraceListener($"logs/{fileName}") ,
-        ];
-        debugTraceListeners =
-        [
-            new XUnitTraceListener(testOutput) ,
-            new AlignedTraceListener($"debug/{fileName}") ,
-        ];
-    }
-
     protected void InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners)
     {
         standardTraceListeners = [];

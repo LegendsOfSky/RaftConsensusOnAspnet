@@ -90,10 +90,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterTermHigherThanRequesteeTerm_VoteGranted) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -150,10 +147,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterTermLowerThanRequesteeTerm_VoteRejected) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -214,10 +208,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             AppendEntriesReply appendEntriesReply;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterHasLessLogsCompareToRequestee_VoteRejected) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -282,10 +273,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             AppendEntriesReply appendEntriesReply;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterHasMoreLogsCompareToRequestee_VoteGranted) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -362,10 +350,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             AppendEntriesReply appendEntriesReply;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterHasSameLogAsRequestee_VoteGranted) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -442,10 +427,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             VoteRequestReply voteResponse;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesteeHasVoteForAnotherNode_VoteRejected) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -501,10 +483,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             VoteRequestReply voteResponse;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesteeHasVoteForCandidate_VoteGrantedAgain) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -559,10 +538,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         {
             VoteRequestReply voteResponse;
 
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesteeHasVoteForAnotherNodeAtLowerTerm_VoteGranted) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
@@ -676,10 +652,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 
         async Task PerformTestOnCandidateNode()
         {
-            InitTraces(
-                    $"{nameof(HandleVoteRequest_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnCandidateNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -705,10 +678,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 
         async Task PerformTestOnLeaderNode()
         {
-            InitTraces(
-                    $"{nameof(HandleVoteRequest_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnLeaderNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
