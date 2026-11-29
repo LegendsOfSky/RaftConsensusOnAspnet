@@ -17,8 +17,276 @@ public class RaftNodeTest_Base : RaftNodeTest
     public RaftNodeTest_Base(ITestOutputHelper testOutputIn) : base(testOutputIn) { }
 
 
-    #region Test on raft rules for each Raft role
     #region Candidate Node
+    [Fact]
+    private async Task CandidateRole_AppendEntriesReceivedFromLeaderWithSameTerm_BecomeFollower()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "6871";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+
+        testOutput.WriteLine("Test over candidate node:");
+        Task test = PerformTest();
+        Task completedTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completedTask , OverTimeMessage);
+        await test;
+
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitTraces(
+                    $"{nameof(CandidateRole_AppendEntriesReceivedFromLeaderWithSameTerm_BecomeFollower)}_OnCandidateNode" , null ,
+                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
+                );
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
+            {
+                node.SetElectionTimeoutInterval(int.MaxValue);
+                nodeBecomeCandidateTcs.SetResult();
+                return Task.CompletedTask;
+            };
+
+            Task nodeStart = node.StartAsync();
+            await nodeBecomeCandidateTcs.Task;
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            AppendEntriesReply reply = SendHeartBeat(node , node2Id , node.CurrentTerm);
+            Assert.True(reply.AppendSuccess , "Expect append success, but failed.");
+            await Task.Delay(DatabaseCommitBufferPeriod);
+            Assert.Equal(NodeRole.Follower , node.Role);  // FIXME sometime be come candidate
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task CandidateRole_ReceiveReplyFromHigherTerm_BecomeFollower()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "a29c";
+
+        Task completeTask;
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * 2 * OvertimeFactor , TestContext.Current.CancellationToken);
+
+        Task testWithVoteRejected = PerformTest(true);
+        completeTask = await Task.WhenAny(waitUnitTestTimeout , testWithVoteRejected);
+        Assert.True(testWithVoteRejected == completeTask , OverTimeMessage);
+        await testWithVoteRejected;
+
+        Task testWithVoteGranted = PerformTest(false);
+        completeTask = await Task.WhenAny(waitUnitTestTimeout , testWithVoteGranted);
+        Assert.True(testWithVoteGranted == completeTask , OverTimeMessage);
+        await testWithVoteGranted;
+
+        return;
+
+
+        async Task PerformTest(bool voteGranted)
+        {
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) => Task.CompletedTask;
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
+                    node , [] , async (requestId , _ , _ , _) =>
+                    {
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                        await Task.Delay(TestEvaluateWindow);
+                        VoteRequestReply replyTemplate = new VoteRequestReply
+                        {
+                            RequestId = requestId ,
+                            ReplierTerm = node.CurrentTerm + 1 ,
+                            ReceiverId = node.NodeId ,
+                            TermOfRequest = node.CurrentTerm ,
+                            VoteGranted = voteGranted ,
+                        };
+                        await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
+                        await Task.Delay(TestEvaluateWindow);
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                    } , null
+                );
+
+            Task nodeStart = node.StartAsync();
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Follower , node.Role);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task CandidateRole_ReceiveReplyFromLowerTerm_IgnoreLowerTermReply()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "255e";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Guid node4Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000004");
+            Guid node5Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000005");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
+                    node , [node2Id , node3Id] ,
+                    async (requestId , _ , _ , _) =>
+                    {
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                        await Task.Delay(TestEvaluateWindow);
+                        VoteRequestReply replyTemplate = new VoteRequestReply
+                        {
+                            RequestId = requestId ,
+                            ReplierTerm = node.CurrentTerm - 1 ,
+                            ReceiverId = node.NodeId ,
+                            TermOfRequest = node.CurrentTerm ,
+                            VoteGranted = true ,
+                        };
+                        await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node4Id });
+                        await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node5Id });
+                        await Task.Delay(TestEvaluateWindow);
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                        await Task.Delay(TestEvaluateWindow);
+                    } ,
+                    async (_ , _ , _ , _) =>
+                    {
+                        await Task.Delay(TestEvaluateWindow);
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                    }
+                );
+
+            Task nodeStart = node.StartAsync();
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Leader , node.Role);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task CandidateRole_NonCurrentReplyReceived_IgnoreNonCurrentReply()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "255e";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+            Guid node4Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000004");
+            Guid node5Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000005");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendAppendEntriesRequestsToOtherNodes += async (_ , _ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
+                    node , [node2Id , node3Id] ,
+                    async (_ , _ , _ , _) =>
+                    {
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                        await Task.Delay(TestEvaluateWindow);
+                        VoteRequestReply replyTemplate = new VoteRequestReply
+                        {
+                            RequestId = Guid.NewGuid() ,
+                            ReplierTerm = node.CurrentTerm ,
+                            ReceiverId = node.NodeId ,
+                            TermOfRequest = node.CurrentTerm ,
+                            VoteGranted = true ,
+                        };
+                        await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node4Id });
+                        await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node5Id });
+                        await Task.Delay(TestEvaluateWindow);
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                        await Task.Delay(TestEvaluateWindow);
+                    } ,
+                    async (_ , _ , _ , _) =>
+                    {
+                        await Task.Delay(TestEvaluateWindow);
+                        await eventNotifyChannel.Writer.WriteAsync(true);
+                    }
+                );
+
+            Task nodeStart = node.StartAsync();
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Leader , node.Role);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task CandidateRole_NullSendVoteRequestToOtherNodes_ThrowArgumentNullException()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "db1a";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            await Assert.ThrowsAsync<ArgumentNullException>(node.StartAsync);
+        }
+    }
+
     [Fact]
     private async Task CandidateRole_WhenAllVoteGranted_BecomeLeader()
     {
@@ -60,6 +328,44 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task CandidateRole_WhenAllVoteRejected_StartNewElection()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "b67a";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 3 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Channel<bool> eventNotifyChannel = Channel.CreateUnbounded<bool>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysRejectedFunction(
+                    node , [node2Id , node3Id] , async (_ , _ , _ , _) => await eventNotifyChannel.Writer.WriteAsync(true) , null
+                );
+
+            Task nodeStart = node.StartAsync();
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
+            await eventNotifyChannel.Reader.ReadAsync();
+            Assert.Equal(NodeRole.Candidate , node.Role);
             node.Stop();
             await nodeStart;
         }
@@ -183,55 +489,6 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
-            node.Stop();
-            await nodeStart;
-        }
-    }
-
-    [Fact]
-    private async Task CandidateRole_AppendEntriesReceivedFromLeaderWithSameTerm_BecomeFollower()
-    {
-        const int ElectionTimeoutInterval = 500;
-        const int HeartBeatInterval = int.MaxValue;
-        const string SecondGuidFragment = "6871";
-
-        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
-
-        testOutput.WriteLine("Test over candidate node:");
-        Task test = PerformTest();
-        Task completedTask = await Task.WhenAny(waitUnitTestTimeout , test);
-        Assert.True(test == completedTask , OverTimeMessage);
-        await test;
-
-        return;
-
-
-        async Task PerformTest()
-        {
-            InitTraces(
-                    $"{nameof(CandidateRole_AppendEntriesReceivedFromLeaderWithSameTerm_BecomeFollower)}_OnCandidateNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
-            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
-            TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
-            node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
-            {
-                node.SetElectionTimeoutInterval(int.MaxValue);
-                nodeBecomeCandidateTcs.SetResult();
-                return Task.CompletedTask;
-            };
-
-            Task nodeStart = node.StartAsync();
-            await nodeBecomeCandidateTcs.Task;
-            Assert.Equal(NodeRole.Candidate , node.Role);
-            AppendEntriesReply reply = SendHeartBeat(node , node2Id , node.CurrentTerm);
-            Assert.True(reply.AppendSuccess , "Expect append success, but failed.");
-            await Task.Delay(DatabaseCommitBufferPeriod);
-            Assert.Equal(NodeRole.Follower , node.Role);  // FIXME sometime be come candidate
-
             node.Stop();
             await nodeStart;
         }
@@ -479,6 +736,5 @@ public class RaftNodeTest_Base : RaftNodeTest
             await nodeStart;
         }
     }
-    #endregion
     #endregion
 }
