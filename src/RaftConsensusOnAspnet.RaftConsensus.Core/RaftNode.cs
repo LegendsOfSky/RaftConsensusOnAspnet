@@ -95,7 +95,8 @@ public class RaftNode
 
     public RaftNode(RaftNodeOptions options , RaftNodeTraces traces)
     {
-        if (!Directory.Exists(options.DatabaseDirectory))
+        bool useBuildInDatabase = options.CustomLogEntriesPersistentStorage is null || options.CustomRaftNodeMetadataPersistentStorage is null;
+        if (useBuildInDatabase && !Directory.Exists(options.DatabaseDirectory))
             Directory.CreateDirectory(options.DatabaseDirectory);
 
         #region Initialize basic raft fields/properties
