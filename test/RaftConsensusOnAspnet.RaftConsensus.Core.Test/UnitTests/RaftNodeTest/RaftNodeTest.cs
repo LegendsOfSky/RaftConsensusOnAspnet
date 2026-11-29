@@ -159,7 +159,6 @@ public class RaftNodeTest
         => node.HandleAppendEntries(
                 new AppendEntriesArgs
                 {
-                    RequestId = Guid.NewGuid() ,
                     RequesterId = requesterId ,
                     RequesterTerm = term ,
                     ReceiverId = node.NodeId ,

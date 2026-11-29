@@ -6,5 +6,5 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 [ExcludeFromCodeCoverage]
 public record MessageBase
 {
-    public Guid RequestId { get; set; }
+    public Guid RequestId { get; init; } = Guid.NewGuid();
 }

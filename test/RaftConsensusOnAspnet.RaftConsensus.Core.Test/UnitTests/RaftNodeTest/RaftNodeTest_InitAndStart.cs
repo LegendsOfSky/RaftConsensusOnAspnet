@@ -57,7 +57,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             AppendEntriesReply reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = 2 ,
@@ -123,7 +122,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm + 1 ,
                         ReceiverId = node.NodeId ,
@@ -144,7 +142,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm ,
                         ReceiverId = node.NodeId ,
@@ -156,7 +153,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node3Id ,
                         RequesterTerm = node.CurrentTerm ,
                         ReceiverId = node.NodeId ,
@@ -284,7 +280,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm + 1 ,
                         ReceiverId = node.NodeId ,
@@ -302,7 +297,6 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             reply = node.HandleVoteRequest(
                     new VoteRequestArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node3Id ,
                         RequesterTerm = node.CurrentTerm + 1 ,
                         ReceiverId = node.NodeId ,
