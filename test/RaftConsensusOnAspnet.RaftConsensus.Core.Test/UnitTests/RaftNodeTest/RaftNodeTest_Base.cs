@@ -541,6 +541,101 @@ public class RaftNodeTest_Base : RaftNodeTest
     }
 
     [Fact]
+    private async Task LeaderRole_NonCurrentReplyReceived_IgnoreNonCurrentReply()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = 500;
+        const string SecondGuidFragment = "2eac";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + HeartBeatInterval * 3 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
+                    node , [] , async Task (_ , _ , commitIndex , logEntries , _) =>
+                    {
+                        AppendEntriesReply replyTemplate = new AppendEntriesReply
+                        {
+                            RequestId = Guid.NewGuid() ,
+                            ReplierTerm = node.CurrentTerm ,
+                            ReceiverId = node.NodeId ,
+
+                            AppendSuccess = true ,
+                            MatchIndex = logEntries.Count - 1,
+                        };
+                        await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
+                        await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node3Id });
+                        await Task.Delay(TestEvaluateWindow);
+                        await commitIndexChannel.Writer.WriteAsync(commitIndex);
+                    } , null
+                );
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+
+            Task nodeStart = node.StartAsync();
+            AppendEntriesReply reply = node.HandleAppendEntries(new AppendEntriesArgs
+            {
+                RequesterId = node2Id ,
+                ReceiverId = node.NodeId ,
+                RequesterTerm = 1 ,
+
+                PreviousLogIndex = 0 ,
+                PreviousLogTerm = 0 ,
+                LeaderCommit = 0 ,
+                Entries = [new LogEntry()] ,
+            });
+            Assert.True(reply.AppendSuccess , "Expect node to append test entries successful, but failed.");
+            node.SetElectionTimeoutInterval(ElectionTimeoutInterval);
+            int initialCommitIndex = await commitIndexChannel.Reader.ReadAsync();
+            Assert.Equal(initialCommitIndex , await commitIndexChannel.Reader.ReadAsync());
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task LeaderRole_NullSendAppendEntriesRequestsToOtherNodes_ThrowArgumentNullException()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "8ba5";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 5 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+
+            await Assert.ThrowsAsync<ArgumentNullException>(node.StartAsync);
+        }
+    }
+
+    [Fact]
     private async Task LeaderRole_ReceivedAppendEntriesFailed_DecrementNextIndex()
     {
         const int ElectionTimeoutInterval = 500;
@@ -731,6 +826,72 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(3 , node.LogEntries.Count);  // Total log entries count should be 2 newly appended and an initial entry.
             Assert.Equal(0 , await commitIndexChannel.Reader.ReadAsync());
             Assert.Equal(0 , await commitIndexChannel.Reader.ReadAsync());
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task LeaderRole_ReceivedReplyWithInvalidMatchIndex_LeaderCommitShouldNotConsiderInvalidMatchIndex()
+    {
+        const int ElectionTimeoutInterval = 500;
+        const int HeartBeatInterval = 500;
+        const string SecondGuidFragment = "0466";
+
+        Task waitUnitTestTimeout = Task.Delay((ElectionTimeoutInterval * 2 + HeartBeatInterval * 3 + ExtendedPeriod) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Channel<int> commitIndexChannel = Channel.CreateUnbounded<int>();
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
+                    node , [] , async Task (requestId , _ , commitIndex , logEntries , _) =>
+                    {
+                        AppendEntriesReply replyTemplate = new AppendEntriesReply
+                        {
+                            RequestId = requestId ,
+                            ReplierTerm = node.CurrentTerm ,
+                            ReceiverId = node.NodeId ,
+
+                            AppendSuccess = true ,
+                            MatchIndex = logEntries.Count,
+                        };
+                        await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
+                        await node.AppendEntriesReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node3Id });
+                        await Task.Delay(TestEvaluateWindow);
+                        await commitIndexChannel.Writer.WriteAsync(commitIndex);
+                    } , null
+                );
+            node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
+
+            Task nodeStart = node.StartAsync();
+            AppendEntriesReply reply = node.HandleAppendEntries(new AppendEntriesArgs
+            {
+                RequesterId = node2Id ,
+                ReceiverId = node.NodeId ,
+                RequesterTerm = 1 ,
+
+                PreviousLogIndex = 0 ,
+                PreviousLogTerm = 0 ,
+                LeaderCommit = 0 ,
+                Entries = [new LogEntry()] ,
+            });
+            Assert.True(reply.AppendSuccess , "Expect node to append test entries successful, but failed.");
+            node.SetElectionTimeoutInterval(ElectionTimeoutInterval);
+            int initialCommitIndex = await commitIndexChannel.Reader.ReadAsync();
+            Assert.Equal(initialCommitIndex , await commitIndexChannel.Reader.ReadAsync());
 
             node.Stop();
             await nodeStart;
