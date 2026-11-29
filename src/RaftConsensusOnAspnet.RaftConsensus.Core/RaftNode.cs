@@ -101,7 +101,7 @@ public class RaftNode
         bool useBuildInDatabase = options.CustomLogEntriesPersistentStorage is null || options.CustomRaftNodeMetadataPersistentStorage is null;
         if (useBuildInDatabase && !Directory.Exists(options.DatabaseDirectory))
             Directory.CreateDirectory(options.DatabaseDirectory);
-        string dbFilePath = $"{options.DatabaseDirectory}/{NodeId}.db";
+        string dbFilePath = Path.Combine(options.DatabaseDirectory , NodeId + ".db");
         persistentLogEntriesStorage = options.CustomLogEntriesPersistentStorage
             ?? new LogEntriesSqliteStorage(dbFilePath , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
         persistentMetadataStorage = options.CustomRaftNodeMetadataPersistentStorage
