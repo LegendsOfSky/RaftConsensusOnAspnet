@@ -707,7 +707,6 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         const string SecondGuidFragment = "fb87";
 
         Task test , completedTask;
-
         Task waitUnitTestTimeout = Task.Delay(MaxTestTimeForCandidateNodeTest + MaxTestTimeForLeaderNodeTest , TestContext.Current.CancellationToken);
 
         testOutput.WriteLine("Test over candidate node:");
@@ -735,14 +734,13 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
-
             TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
-                nodeBecomeCandidateTcs.SetResult();
                 node.SetElectionTimeoutInterval(int.MaxValue);
+                nodeBecomeCandidateTcs.SetResult();
                 return Task.CompletedTask;
             };
 
@@ -766,7 +764,6 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
-
             TaskCompletionSource nodeBecomeLeaderTcs = new  TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
