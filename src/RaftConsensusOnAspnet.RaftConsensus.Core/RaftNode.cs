@@ -95,20 +95,12 @@ public class RaftNode
 
     public RaftNode(RaftNodeOptions options , RaftNodeTraces traces)
     {
+        NodeId = options.NodeId ?? Guid.NewGuid();
+
+        #region Initialize persistent storages
         bool useBuildInDatabase = options.CustomLogEntriesPersistentStorage is null || options.CustomRaftNodeMetadataPersistentStorage is null;
         if (useBuildInDatabase && !Directory.Exists(options.DatabaseDirectory))
             Directory.CreateDirectory(options.DatabaseDirectory);
-
-        #region Initialize basic raft fields/properties
-        NodeId = options.NodeId ?? Guid.NewGuid();
-        Role = NodeRole.Follower;
-        nodeCount = options.NodeCount;
-        commitIndex = 0;
-        (nextIndexes , matchIndexes) = ([] , []);
-        (electionTimeoutInterval , heartBeatInterval) = (options.ElectionTimeOutInterval , options.HeartBeatInterval);
-        #endregion
-
-        #region Initialize persistent storages
         string dbFilePath = $"{options.DatabaseDirectory}/{NodeId}.db";
         persistentLogEntriesStorage = options.CustomLogEntriesPersistentStorage
             ?? new LogEntriesSqliteStorage(dbFilePath , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
@@ -119,6 +111,14 @@ public class RaftNode
             persistentLogEntriesStorage.RemoveExistingData();
             persistentMetadataStorage.RemoveExistingData();
         }
+        #endregion
+
+        #region Initialize basic raft fields/properties
+        Role = NodeRole.Follower;
+        nodeCount = options.NodeCount;
+        commitIndex = 0;
+        (nextIndexes , matchIndexes) = ([] , []);
+        (electionTimeoutInterval , heartBeatInterval) = (options.ElectionTimeOutInterval , options.HeartBeatInterval);
         #endregion
 
         #region Initialize fields for intra-node notification and inter-node messaging
