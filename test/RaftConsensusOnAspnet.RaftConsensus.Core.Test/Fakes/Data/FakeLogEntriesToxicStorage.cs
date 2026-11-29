@@ -94,9 +94,13 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public int IndexOf(LogEntry item)
     {
-        ThrowAndTraceIfCorrupted();
-        WaitForProcessingDelay();
-        return logEntries.IndexOf(item);
+        try
+        {
+            ThrowAndTraceIfCorrupted();
+            WaitForProcessingDelay();
+            return logEntries.IndexOf(item);
+        }
+        catch (Exception) { return -1; }
     }
 
     /// <inheritdoc/>
@@ -110,22 +114,30 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
 
     public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<LogEntry> entriesToAppend , int startIndex)
     {
-        ThrowAndTraceIfCorrupted();
-        WaitForProcessingDelay();
-        ThrowAndTraceIfUncommittable();
-        if (startIndex < logEntries.Count)
-            RemoveRange(startIndex , logEntries.Count - startIndex);
-        logEntries.AddRange(entriesToAppend);
-        return true;
+        try
+        {
+            ThrowAndTraceIfCorrupted();
+            WaitForProcessingDelay();
+            ThrowAndTraceIfUncommittable();
+            if (startIndex < logEntries.Count)
+                RemoveRange(startIndex , logEntries.Count - startIndex);
+            logEntries.AddRange(entriesToAppend);
+            return true;
+        }
+        catch (Exception) { return false; }
     }
 
     /// <inheritdoc/>
     public bool Remove(LogEntry item)
     {
-        ThrowAndTraceIfCorrupted();
-        WaitForProcessingDelay();
-        ThrowAndTraceIfUncommittable();
-        return !IsReadOnly && logEntries.Remove(item);
+        try
+        {
+            ThrowAndTraceIfCorrupted();
+            WaitForProcessingDelay();
+            ThrowAndTraceIfUncommittable();
+            return !IsReadOnly && logEntries.Remove(item);
+        }
+        catch (Exception) { return false; }
     }
 
     /// <inheritdoc/>
@@ -135,10 +147,14 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
 
     public void RemoveRange(int start , int count)
     {
-        ThrowAndTraceIfCorrupted();
-        WaitForProcessingDelay();
-        ThrowAndTraceIfUncommittable();
-        logEntries.RemoveRange(start , count);
+        try
+        {
+            ThrowAndTraceIfCorrupted();
+            WaitForProcessingDelay();
+            ThrowAndTraceIfUncommittable();
+            logEntries.RemoveRange(start , count);
+        }
+        catch (Exception) { /* ignored */}
     }
     #endregion
 }

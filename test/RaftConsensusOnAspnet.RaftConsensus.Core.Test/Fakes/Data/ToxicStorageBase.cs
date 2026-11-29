@@ -19,25 +19,27 @@ public abstract class ToxicStorageBase
 
     protected void ThrowAndTraceIfCorrupted()
     {
-        const string TraceMessage = "Persistent storage for log entries is corrupted.";
+        const string TraceMessage = "Persistent storage.";
 
         double hitScore = Random.Shared.NextDouble();
         if (CorruptedRate != 0D && hitScore < CorruptedRate)
         {
             standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
             debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
+            throw new IOException(TraceMessage);
         }
     }
 
     protected void ThrowAndTraceIfUncommittable()
     {
-        const string TraceMessage = "Cannot commit to persistent storage for log entries.";
+        const string TraceMessage = "Persistent storage\".";
 
         double hitScore = Random.Shared.NextDouble();
         if (CommitSuccessRate < 1D && hitScore < 1D - CommitSuccessRate)
         {
             standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
             debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
+            throw new IOException(TraceMessage);
         }
     }
 

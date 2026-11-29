@@ -79,6 +79,29 @@ public class RaftNodeTest
                 await postAppendCallbackFunction.Invoke(requestId , requesterId , commitIndex , logEntries , nextIndexes);
         };
 
+    protected static Func<Guid , Guid , int , int , Task> CreateSendVoteRequestToOtherNodesWithAlwaysRejectedFunction(
+        RaftNode node , Guid[] replierIds ,
+        Func<Guid , Guid , int , int , Task>? preAppendCallbackFunction , Func<Guid , Guid , int , int , Task>? postAppendCallbackFunction)
+        => async (requestId ,  requesterId ,  lastLogIndex ,  lastLogTerm) =>
+        {
+            if (preAppendCallbackFunction is not null)
+                await preAppendCallbackFunction.Invoke(requestId , requesterId , lastLogIndex , lastLogTerm);
+
+            VoteRequestReply replyTemplate = new VoteRequestReply
+            {
+                RequestId = requestId ,
+                ReplierTerm = node.CurrentTerm ,
+                ReceiverId = node.NodeId ,
+                TermOfRequest = node.CurrentTerm ,
+                VoteGranted = false ,
+            };
+            foreach (Guid replierId in replierIds)
+                await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = replierId });
+
+            if (postAppendCallbackFunction is not null)
+                await postAppendCallbackFunction.Invoke(requestId , requesterId , lastLogIndex , lastLogTerm);
+        };
+
     protected static Func<Guid , Guid , int , int , Task> CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(
         RaftNode node , Guid[] replierIds ,
         Func<Guid , Guid , int , int , Task>? preAppendCallbackFunction , Func<Guid , Guid , int , int , Task>? postAppendCallbackFunction)

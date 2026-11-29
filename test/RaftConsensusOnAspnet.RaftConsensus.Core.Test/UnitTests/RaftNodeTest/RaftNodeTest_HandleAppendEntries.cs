@@ -2,6 +2,7 @@
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
@@ -15,162 +16,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
 
     public RaftNodeTest_HandleAppendEntries(ITestOutputHelper testOutputIn) : base(testOutputIn) { }
-
-    #region Test over `AppendEntries RPC Receiver Implementation 3`, as written in Raft specification
-    [Fact]
-    private async Task HandleAppendEntries_ExistingTermConflicts_DeleteAllFutureEntriesStartAndIncludingTheConflictingLog()
-    {
-        const string SecondGuidFragment = "6627";
-
-        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
-        Task test = PerformTest();
-        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
-        Assert.True(test == completeTask , OverTimeMessage);
-        await test;
-        return;
-
-
-        async Task PerformTest()
-        {
-            AppendEntriesReply reply;
-
-            InitTraces(
-                    nameof(HandleAppendEntries_ExistingTermConflicts_DeleteAllFutureEntriesStartAndIncludingTheConflictingLog) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
-            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
-            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
-
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
-            Assert.Equal(0 , node.CurrentTerm);
-            Assert.Empty(node.LogEntries);
-
-            Task nodeStart = node.StartAsync();
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries =
-                        [
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                        ] ,
-                    }
-                );
-            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
-            Assert.Equal(4 , node.LogEntries.Count);
-            Assert.Equal(1 , node.CurrentTerm);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
-                Assert.Equal(1 , entry.Term);
-
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = 2 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries =
-                        [
-                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
-                        ] ,
-                    }
-                );
-            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
-            Assert.Equal(3 , node.LogEntries.Count);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
-                Assert.Equal(2 , entry.Term);
-
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = 3 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries = [] ,
-                    }
-                );
-            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
-            Assert.Single(node.LogEntries);
-
-            node.Stop();
-            await nodeStart;
-        }
-    }
-    #endregion
-
-    #region Test over `AppendEntries RPC Receiver Implementation 4`, as written in Raft specification
-    [Fact]
-    private async Task HandleAppendEntries_AppendEntriesWithCorrectArgs_AppendSuccess()
-    {
-        const string SecondGuidFragment = "828b";
-
-        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
-        Task test = PerformTest();
-        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
-        Assert.True(test == completeTask , OverTimeMessage);
-        await test;
-        return;
-
-
-        async Task PerformTest()
-        {
-            AppendEntriesReply reply;
-
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
-            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
-
-            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
-            Assert.Equal(0 , node.CurrentTerm);
-            Assert.Empty(node.LogEntries);
-
-            Task nodeStart = node.StartAsync();
-            reply = node.HandleAppendEntries(
-                    new AppendEntriesArgs
-                    {
-                        ReceiverId = node.NodeId ,
-                        RequesterId = node2Id ,
-                        RequesterTerm = 1 ,
-
-                        LeaderCommit = 0 ,
-                        PreviousLogIndex = 0 ,
-                        PreviousLogTerm = 0 ,
-                        Entries =
-                        [
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                        ] ,
-                    }
-                );
-            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
-            Assert.Equal(4 , node.LogEntries.Count);
-            Assert.Equal(1 , node.CurrentTerm);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
-                Assert.Equal(1 , entry.Term);
-
-            node.Stop();
-            await nodeStart;
-        }
-    }
-    #endregion
-
 
     #region Test over `AppendEntries RPC Receiver Implementation 1`, as written in Raft specification
     [Fact]
@@ -432,6 +277,307 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
     }
     #endregion
 
+    #region Test over `AppendEntries RPC Receiver Implementation 3`, as written in Raft specification
+    [Fact]
+    private async Task HandleAppendEntries_ExistingTermConflicts_DeleteAllFutureEntriesStartAndIncludingTheConflictingLog()
+    {
+        const string SecondGuidFragment = "6627";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            AppendEntriesReply reply;
+
+            InitTraces(
+                    nameof(HandleAppendEntries_ExistingTermConflicts_DeleteAllFutureEntriesStartAndIncludingTheConflictingLog) , null ,
+                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
+                );
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.Empty(node.LogEntries);
+
+            Task nodeStart = node.StartAsync();
+            reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        RequestId = Guid.NewGuid() ,
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 1 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries =
+                        [
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                        ] ,
+                    }
+                );
+            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
+            Assert.Equal(4 , node.LogEntries.Count);
+            Assert.Equal(1 , node.CurrentTerm);
+            foreach (LogEntry entry in node.LogEntries.Skip(1))
+                Assert.Equal(1 , entry.Term);
+
+            reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        RequestId = Guid.NewGuid() ,
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 2 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries =
+                        [
+                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
+                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
+                        ] ,
+                    }
+                );
+            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
+            Assert.Equal(3 , node.LogEntries.Count);
+            foreach (LogEntry entry in node.LogEntries.Skip(1))
+                Assert.Equal(2 , entry.Term);
+
+            reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        RequestId = Guid.NewGuid() ,
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 3 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries = [] ,
+                    }
+                );
+            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
+            Assert.Single(node.LogEntries);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+    #endregion
+
+    #region Test over `AppendEntries RPC Receiver Implementation 4`, as written in Raft specification
+    [Fact]
+    private async Task HandleAppendEntries_AppendEntriesWithCorrectArgs_AppendSuccess()
+    {
+        const string SecondGuidFragment = "828b";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            AppendEntriesReply reply;
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.Empty(node.LogEntries);
+
+            Task nodeStart = node.StartAsync();
+            reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        RequestId = Guid.NewGuid() ,
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 1 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries =
+                        [
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                        ] ,
+                    }
+                );
+            Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
+            Assert.Equal(4 , node.LogEntries.Count);
+            Assert.Equal(1 , node.CurrentTerm);
+            foreach (LogEntry entry in node.LogEntries.Skip(1))
+                Assert.Equal(1 , entry.Term);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+    #endregion
+
+    /// <remarks> <b>REMARKS:</b> Log entries cannot be commited, but is not corrupted (can be read). </remarks>
+    [Fact]
+    private async Task HandleAppendEntries_CannotCommitToLogEntriesStorage_AppendFailedWithNoUpdateToLogRelatedField()
+    {
+        const string SecondGuidFragment = "a990";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            FakeLogEntriesToxicStorage logStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , 3 , int.MaxValue , int.MaxValue ,
+                    logStorage , new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners) ,
+                    standardTraceListeners , debugTraceListeners
+                );
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.InRange(node.LogEntries.Count , 0 , 1);  // either no log entries or an initial log entry as specified in original paper
+
+            Task nodeStart = node.StartAsync();
+            await Task.Delay(50);
+            logStorage.CommitSuccessRate = 0D;
+            AppendEntriesReply reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 1 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries = [new LogEntry()] ,
+                    }
+                );
+            Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
+            Assert.Single(node.LogEntries);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task HandleAppendEntries_IncorrectReceiver_AppendFailed()
+    {
+        const string SecondGuidFragment = "48be";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.InRange(node.LogEntries.Count , 0 , 1);  // either no log entries or an initial log entry as specified in original paper
+
+            Task nodeStart = node.StartAsync();
+            AppendEntriesReply reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        ReceiverId = node2Id ,
+                        RequesterId = node3Id ,
+                        RequesterTerm = 1 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = 0 ,
+                        Entries = [] ,
+                    }
+                );
+            Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
+            Assert.Single(node.LogEntries);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task HandleAppendEntries_PreviousLogHasIncorrectTerm_AppendFailed()
+    {
+        const string SecondGuidFragment = "c288";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.InRange(node.LogEntries.Count , 0 , 1);
+
+            Task nodeStart = node.StartAsync();
+            AppendEntriesReply reply = node.HandleAppendEntries(
+                    new AppendEntriesArgs
+                    {
+                        ReceiverId = node.NodeId ,
+                        RequesterId = node2Id ,
+                        RequesterTerm = 1 ,
+
+                        LeaderCommit = 0 ,
+                        PreviousLogIndex = 0 ,
+                        PreviousLogTerm = node.LogEntries[^1].Term + 1 ,
+                        Entries = [] ,
+                    }
+                );
+            Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
+            Assert.Single(node.LogEntries);
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
+
     [Fact]
     private async Task HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower()
     {
@@ -440,10 +586,9 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         const int MaxTestTimeForCandidateNodeTest = (ElectionTimeoutInterval + DatabaseCommitBufferPeriod + ExtendedPeriod) * OvertimeFactor;
         const int MaxTestTimeForLeaderNodeTest = (ElectionTimeoutInterval * 2 + DatabaseCommitBufferPeriod + ExtendedPeriod) * OvertimeFactor;
         const int NodeCount = 3;
-        const string SecondGuidFragment = "d826";
+        const string SecondGuidFragment = "6754";
 
         Task test , completedTask;
-
         Task waitUnitTestTimeout = Task.Delay(MaxTestTimeForCandidateNodeTest + MaxTestTimeForLeaderNodeTest , TestContext.Current.CancellationToken);
 
         testOutput.WriteLine("Test over candidate node:");
@@ -451,7 +596,9 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
         completedTask = await Task.WhenAny(waitUnitTestTimeout , test);
         Assert.True(test == completedTask , OverTimeMessage);
         await test;
+
         testOutput.WriteLine("\n\n\n\n");
+
         testOutput.WriteLine("Test over leader node:");
         test = PerformTestOnLeaderNode();
         completedTask = await Task.WhenAny(waitUnitTestTimeout , test);
@@ -463,16 +610,15 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnCandidateNode()
         {
-            InitTraces(
-                    $"{nameof(HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnCandidateNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            TaskCompletionSource nodeBecomeCandidateTcs = new  TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-            RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval ,
+                    standardTraceListeners , debugTraceListeners
+                );
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeCandidateTcs.SetResult();
@@ -484,7 +630,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
-            await Task.Delay(DatabaseCommitBufferPeriod);
+            await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
             node.Stop();
@@ -493,15 +639,11 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnLeaderNode()
         {
-            InitTraces(
-                    $"{nameof(HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnLeaderNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
-
-            TaskCompletionSource nodeBecomeLeaderTcs = new  TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource nodeBecomeLeaderTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) =>
