@@ -23,10 +23,10 @@ public abstract class ToxicStorageBase
 
         double hitScore = Random.Shared.NextDouble();
         if (CorruptedRate != 0D && hitScore < CorruptedRate)
-        {
-            standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
-            debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
-        }
+            throw new IOException(TraceMessage);
+
+        standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
+        debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
     }
 
     protected void ThrowAndTraceIfUncommittable()
@@ -35,10 +35,10 @@ public abstract class ToxicStorageBase
 
         double hitScore = Random.Shared.NextDouble();
         if (CommitSuccessRate < 1D && hitScore < 1D - CommitSuccessRate)
-        {
-            standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
-            debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
-        }
+            throw new IOException(TraceMessage);
+
+        standardTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
+        debugTrace?.TraceEvent(TraceEventType.Critical , 0 , TraceMessage);
     }
 
     protected void WaitForProcessingDelay()
