@@ -610,15 +610,15 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnCandidateNode()
         {
-            InitTraces(
-                    $"{nameof(HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnCandidateNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             TaskCompletionSource nodeBecomeCandidateTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            RaftNode node = CreateBlankTestNode(node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , NodeCount , ElectionTimeoutInterval , HeartBeatInterval ,
+                    standardTraceListeners , debugTraceListeners
+                );
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeCandidateTcs.SetResult();
@@ -630,7 +630,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
-            await Task.Delay(DatabaseCommitBufferPeriod);
+            await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
             node.Stop();
@@ -639,10 +639,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
 
         async Task PerformTestOnLeaderNode()
         {
-            InitTraces(
-                    $"{nameof(HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower)}_OnLeaderNode" , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
             Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");

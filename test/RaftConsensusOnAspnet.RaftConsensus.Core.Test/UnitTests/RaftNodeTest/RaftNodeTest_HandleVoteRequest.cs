@@ -33,10 +33,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
 
         async Task PerformTest()
         {
-            InitTraces(
-                    nameof(HandleVoteRequest_RequesterTermEqualRequesteeTerm_VoteGranted) , null ,
-                    out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners
-                );
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
             Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
             Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
 
@@ -604,6 +601,48 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
         }
     }
     #endregion
+
+    [Fact]
+    private async Task HandleVoteRequest_IncorrectReceiver_VoteRejected()
+    {
+        const string SecondGuidFragment = "0330";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+            Guid node3Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000003");
+
+            // Advance node into term 2
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Equal(0 , node.CurrentTerm);
+            Assert.Empty(node.LogEntries);
+            Task nodeStart = node.StartAsync();
+            VoteRequestReply reply = node.HandleVoteRequest(
+                    new VoteRequestArgs
+                    {
+                        ReceiverId = node2Id ,
+                        RequesterId = node3Id ,
+                        RequesterTerm = node.CurrentTerm ,
+                        RequesterLastLogTerm = node.LogEntries[^1].Term ,
+                        RequesterLastLogIndex = node.LogEntries.Count - 1 ,
+                    }
+                );
+            Assert.False(reply.VoteGranted , "Expect vote rejected, but granted");
+
+            node.Stop();
+            await nodeStart;
+        }
+    }
 
     [Fact]
     private async Task HandleVoteRequest_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower()
