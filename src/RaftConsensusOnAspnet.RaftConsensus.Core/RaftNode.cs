@@ -308,7 +308,6 @@ public class RaftNode
 
         VoteRequestReply reply = new VoteRequestReply
         {
-            RequestId = args.RequestId ,
             ReceiverId = args.RequesterId ,
             ReplierId = NodeId ,
             ReplierTerm = CurrentTerm ,
@@ -364,7 +363,6 @@ public class RaftNode
 
         AppendEntriesReply reply = new AppendEntriesReply
         {
-            RequestId = args.RequestId ,
             ReceiverId = args.RequesterId ,
             ReplierId = NodeId ,
             ReplierTerm = CurrentTerm ,

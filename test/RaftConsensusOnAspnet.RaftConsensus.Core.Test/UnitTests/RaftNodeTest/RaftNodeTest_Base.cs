@@ -324,7 +324,6 @@ public class RaftNodeTest_Base : RaftNodeTest
             AppendEntriesReply appendEntriesReply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = 1 ,
                         ReceiverId = node.NodeId ,
@@ -390,7 +389,6 @@ public class RaftNodeTest_Base : RaftNodeTest
             AppendEntriesReply appendEntriesReply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = 1 ,
                         ReceiverId = node.NodeId ,
@@ -458,7 +456,6 @@ public class RaftNodeTest_Base : RaftNodeTest
             AppendEntriesReply appendEntriesReply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         RequesterId = node2Id ,
                         RequesterTerm = 1 ,
                         ReceiverId = node.NodeId ,

@@ -48,7 +48,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = 1 ,
@@ -73,7 +72,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = 2 ,
@@ -96,7 +94,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = 3 ,
@@ -146,7 +143,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = 1 ,
@@ -205,7 +201,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm ,
@@ -334,7 +329,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm + 1 ,
@@ -351,7 +345,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm ,
@@ -367,7 +360,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm ,
@@ -421,7 +413,6 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = node.HandleAppendEntries(
                     new AppendEntriesArgs
                     {
-                        RequestId = Guid.NewGuid() ,
                         ReceiverId = node.NodeId ,
                         RequesterId = node2Id ,
                         RequesterTerm = node.CurrentTerm ,
