@@ -723,7 +723,7 @@ public class RaftNode
 
                     if (reply.RequestId != requestId)
                     {
-                        debugTrace.TraceInformation($"{loggingPrefix}: Old reply received from node {GetDebugNodeIntId(reply.ReplierId)}.");
+                        debugTrace.TraceInformation($"{loggingPrefix}: Ignore old reply received from node {GetDebugNodeIntId(reply.ReplierId)}.");
                         continue;
                     }
                     debugTrace.TraceInformation($"{loggingPrefix}: New reply received from node {GetDebugNodeIntId(reply.ReplierId)}.");
