@@ -158,4 +158,28 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             await nodeStart;
         }
     }
+
+    [Fact]
+    private void SetHeartBeatInterval_ChangeWhenNodeIsNotRunning_SuccessWithoutThrow()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 0; i < Margin; i++)
+            node.SetHeartBeatInterval(RaftNode.MinElectionTimeoutInterval + Margin);
+        for (int i = 0; i < Margin; i++)
+            node.SetHeartBeatInterval(int.MaxValue - Margin);
+    }
+
+    [Fact]
+    private void SetHeartBeatInterval_SetWithInvalidRange_ThrowsArgumentOutOfRangeException()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 1; i <= Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetHeartBeatInterval(RaftNode.MinHeartBeatInterval - Margin));
+        for (int i = 0; i < Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetHeartBeatInterval(int.MinValue + Margin));
+    }
 }
