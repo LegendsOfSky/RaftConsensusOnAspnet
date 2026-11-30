@@ -180,25 +180,25 @@ public class RaftNode
 
     public void SignalStop() => raftState.stopSignalTcs.TrySetResult();
 
-    public (bool Success , bool KeyFound , object? Value) GetValue(string key)
+    public (bool Success , bool? ValueDeleted , object? Value) GetValue(string key)
     {
         string routePrefix = ComputeRoutePrefix(NodeId , null , null);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"GetValue",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN (Key = {key})");
 
-        for (int i = commitIndex; i >= 0; i--)
+        for (int i = Math.Min(commitIndex , persistentLogEntriesStorage.Count - 1); i >= 0; i--)
             if (persistentLogEntriesStorage[i].Key == key)
                 switch (persistentLogEntriesStorage[i].Operation)
                 {
                     case LogEntryOperation.Put:
                         debugTrace.TraceInformation($"{loggingPrefix}: Value founded ({key}: {persistentLogEntriesStorage[i].GetValue()}).");
-                        return (true , true , persistentLogEntriesStorage[i].GetValue());
+                        return (true , false , persistentLogEntriesStorage[i].GetValue());
                     case LogEntryOperation.Delete:
                         debugTrace.TraceInformation($"{loggingPrefix}: This value (key = {key}) has been deleted.");
-                        return (true , false , null);
+                        return (true , true , null);
                 }
 
-        return (false , false , null);
+        return (false , null , null);
     }
 
     /// <returns>
@@ -421,7 +421,6 @@ public class RaftNode
             ReceiverId = args.RequesterId ,
             ReplierId = NodeId ,
             ReplierTerm = CurrentTerm ,
-            TermOfRequest = args.RequesterTerm ,
             VoteGranted = false ,
         };
 
@@ -612,7 +611,7 @@ public class RaftNode
                     VoteRequestReply reply = await voteRequestReplyChannel.Reader.ReadAsync();
 
                     /* ignore old reply */
-                    if (reply.RequestId != requestId || reply.TermOfRequest != CurrentTerm)
+                    if (reply.RequestId != requestId)
                     {
                         debugTrace.TraceInformation($"{loggingPrefix}: Old reply received from node {GetDebugNodeIntId(reply.ReplierId)}.");
                         continue;

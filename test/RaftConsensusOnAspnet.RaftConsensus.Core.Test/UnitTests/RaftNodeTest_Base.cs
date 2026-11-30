@@ -106,7 +106,6 @@ public class RaftNodeTest_Base : RaftNodeTest
                             RequestId = requestId ,
                             ReplierTerm = node.CurrentTerm + 1 ,
                             ReceiverId = node.NodeId ,
-                            TermOfRequest = node.CurrentTerm ,
                             VoteGranted = voteGranted ,
                         };
                         await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node2Id });
@@ -164,7 +163,6 @@ public class RaftNodeTest_Base : RaftNodeTest
                             RequestId = requestId ,
                             ReplierTerm = node.CurrentTerm - 1 ,
                             ReceiverId = node.NodeId ,
-                            TermOfRequest = node.CurrentTerm ,
                             VoteGranted = true ,
                         };
                         await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node4Id });
@@ -231,7 +229,6 @@ public class RaftNodeTest_Base : RaftNodeTest
                             RequestId = Guid.NewGuid() ,
                             ReplierTerm = node.CurrentTerm ,
                             ReceiverId = node.NodeId ,
-                            TermOfRequest = node.CurrentTerm ,
                             VoteGranted = true ,
                         };
                         await node.VoteRequestReplyChannelWriter.WriteAsync(replyTemplate with { ReplierId = node4Id });

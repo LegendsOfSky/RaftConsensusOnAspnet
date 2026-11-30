@@ -91,7 +91,6 @@ public class RaftNodeTest
                 RequestId = requestId ,
                 ReplierTerm = node.CurrentTerm ,
                 ReceiverId = node.NodeId ,
-                TermOfRequest = node.CurrentTerm ,
                 VoteGranted = false ,
             };
             foreach (Guid replierId in replierIds)
@@ -114,7 +113,6 @@ public class RaftNodeTest
                 RequestId = requestId ,
                 ReplierTerm = node.CurrentTerm ,
                 ReceiverId = node.NodeId ,
-                TermOfRequest = node.CurrentTerm ,
                 VoteGranted = true ,
             };
             foreach (Guid replierId in replierIds)

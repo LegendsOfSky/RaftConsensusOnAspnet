@@ -44,7 +44,7 @@ internal class VoteRequestSender
             Trace.WriteLine("Null reply");
             return;
         }
-        Console.WriteLine($"Response for vote request is: RequestId = {reply.RequestId}, TermOfRequest = {reply.TermOfRequest}, VoteGranted = {reply.VoteGranted}");
+        Console.WriteLine($"Response for vote request is: RequestId = {reply.RequestId}, VoteGranted = {reply.VoteGranted}");
         await HostNode.VoteRequestReplyChannelWriter.WriteAsync(reply);
     }
 }
