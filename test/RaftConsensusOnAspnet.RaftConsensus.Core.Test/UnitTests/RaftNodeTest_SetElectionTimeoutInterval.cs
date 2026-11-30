@@ -20,7 +20,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtFollowerPhase_UseNewTimerToWaitForHeartBeatSignal(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtFollowerPhase_UseNewTimerToWaitForHeartBeatSignal(int electionInterval)
     {
         const int DelayBeforeElectionTimeoutChanged = 200;
 
@@ -76,7 +76,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtCandidatePhase_UseNewTimerToWaitForResponseBeforeTimeout(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtCandidatePhase_UseNewTimerToWaitForResponseBeforeTimeout(int electionInterval)
     {
         const int InitialElectionInterval = 500;
 
@@ -122,7 +122,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtLeaderPhase_DoNothing(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtLeaderPhase_DoNothing(int electionInterval)
     {
         const int InitialElectionInterval = 500;
         const int HeartBeatInterval = 1000;
@@ -165,5 +165,29 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             node.Stop();
             await nodeStart;
         }
+    }
+
+    [Fact]
+    private void SetElectionTimeoutInterval_ChangeWhenNodeIsNotRunning_SuccessWithoutThrow()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 0; i < Margin; i++)
+            node.SetElectionTimeoutInterval(RaftNode.MinElectionTimeoutInterval + Margin);
+        for (int i = 0; i < Margin; i++)
+            node.SetElectionTimeoutInterval(int.MaxValue - Margin);
+    }
+
+    [Fact]
+    private void SetElectionTimeoutInterval_SetWithInvalidRange_ThrowsArgumentOutOfRangeException()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 1; i <= Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetElectionTimeoutInterval(RaftNode.MinElectionTimeoutInterval - Margin));
+        for (int i = 0; i < Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetElectionTimeoutInterval(int.MinValue + Margin));
     }
 }
