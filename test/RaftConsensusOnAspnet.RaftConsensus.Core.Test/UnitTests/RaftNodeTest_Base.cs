@@ -59,7 +59,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -121,7 +121,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -188,7 +188,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -255,7 +255,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -324,7 +324,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -363,7 +363,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -407,7 +407,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Leader , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -445,7 +445,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -480,7 +480,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await eventNotifyChannel.Reader.ReadAsync();
             Assert.Equal(NodeRole.Candidate , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -522,7 +522,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             await appendEntriesRequestSentTcs.Task;
             Assert.Equal(NodeRole.Leader , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -588,7 +588,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             int initialCommitIndex = await commitIndexChannel.Reader.ReadAsync();
             Assert.Equal(initialCommitIndex , await commitIndexChannel.Reader.ReadAsync());
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -683,7 +683,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             foreach ((_ , int nextIndex) in nextIndexes.Where(nextIndex => nextIndex.Key != Guid.Empty))
                 Assert.Equal(2 , nextIndex);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -743,7 +743,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(3 , await commitIndexChannel.Reader.ReadAsync());
 
             await propose;
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -804,7 +804,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(0 , await commitIndexChannel.Reader.ReadAsync());
             Assert.Equal(0 , await commitIndexChannel.Reader.ReadAsync());
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -873,7 +873,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             int initialCommitIndex = await commitIndexChannel.Reader.ReadAsync();
             Assert.Equal(initialCommitIndex , await commitIndexChannel.Reader.ReadAsync());
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -902,7 +902,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Throws<InvalidOperationException>(
                     () => node.NodeIdToDebugPos = []
                 );
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -929,7 +929,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Throws<InvalidOperationException>(
                     () => node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) => Task.CompletedTask
                 );
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -956,7 +956,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Throws<InvalidOperationException>(
                     () => node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) => Task.CompletedTask
                 );
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

@@ -70,7 +70,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(reply.VoteGranted , "Expect vote granted, but rejected");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -127,7 +127,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(reply.VoteGranted , "Expect vote granted, but rejected");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -184,7 +184,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(reply.VoteGranted , "Expect vote rejected, but granted");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -252,7 +252,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(voteResponse.VoteGranted , "Expect vote rejected, but granted.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -329,7 +329,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -407,7 +407,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -460,7 +460,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(voteResponse.VoteGranted , "Expect vote reject (because requestee has voted for another node), but granted.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -512,7 +512,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted (because requestee has previously voted for requester), but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -565,7 +565,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -608,7 +608,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(reply.VoteGranted , "Expect vote rejected, but granted");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -712,7 +712,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
 
@@ -739,7 +739,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

@@ -47,7 +47,7 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             {
                 await timestamp.Writer.WriteAsync(DateTime.Now);
                 node.SetHeartBeatInterval(heartBeatInterval);
-                node.Stop();
+                node.SignalStop();
             };
 
             Task nodeStart = node.StartAsync();
@@ -105,7 +105,7 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -154,7 +154,7 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

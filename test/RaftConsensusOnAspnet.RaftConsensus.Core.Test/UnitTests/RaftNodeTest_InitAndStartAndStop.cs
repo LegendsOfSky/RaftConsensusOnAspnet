@@ -67,7 +67,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             await Task.Delay(200);
             Assert.Equal(2 , node.CurrentTerm);
             Assert.Equal(2 , node.LogEntries.Count);
-            node.Stop();
+            node.SignalStop();
             await round1;
 
             // round two for actual test
@@ -78,7 +78,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             Task round2 = node.StartAsync();
             Assert.Equal(2 , node.CurrentTerm);
             Assert.Equal(2 , node.LogEntries.Count);
-            node.Stop();
+            node.SignalStop();
             await round2;
         }
     }
@@ -123,7 +123,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                     }
                 );
             Assert.True(reply.VoteGranted);
-            node.Stop();
+            node.SignalStop();
             await round1;
 
             // round two for actual test
@@ -155,7 +155,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                 );
             Assert.False(reply.VoteGranted);
 
-            node.Stop();
+            node.SignalStop();
             await round2;
         }
     }
@@ -201,7 +201,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             Task round1 = node.StartAsync();
             await entriesAppended.Reader.ReadAsync();
             await entriesAppended.Reader.ReadAsync();
-            node.Stop();
+            node.SignalStop();
             await round1;
 
             // round two for actual test
@@ -217,7 +217,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             Task round2 = node.StartAsync();
             await entriesAppended.Reader.ReadAsync();
             await entriesAppended.Reader.ReadAsync();
-            node.Stop();
+            node.SignalStop();
             await round2;
 
             // round three to double-check if it works
@@ -234,7 +234,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             await entriesAppended.Reader.ReadAsync();
             await entriesAppended.Reader.ReadAsync();
 
-            node.Stop();
+            node.SignalStop();
             await round3;
         }
     }
@@ -278,7 +278,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                     }
                 );
             Assert.True(reply.VoteGranted);
-            node.Stop();
+            node.SignalStop();
             await round1;
 
             // round two for actual test
@@ -296,7 +296,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
                 );
             Assert.True(reply.VoteGranted);
 
-            node.Stop();
+            node.SignalStop();
             await round2;
         }
     }
@@ -330,7 +330,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeElectionTcs.SetResult();
-                node.Stop();
+                node.SignalStop();
                 return Task.CompletedTask;
             };
 
@@ -386,8 +386,36 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             await nodeTimeoutTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
+
+    [Fact]
+    private async Task StartAsync_StartAfterStart_ThrowsInvalidOperationException()
+    {
+        const string SecondGuidFragment = "67a6";
+
+        Task waitUnitTestTimeout = Task.Delay((RegularTestTimeout) * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 2 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Task nodeStart = node.StartAsync();
+            await Assert.ThrowsAsync<InvalidOperationException>(node.StartAsync);
+            node.SignalStop();
+            await nodeStart;
+        }
+    }
+
+    [Fact]
+
 }

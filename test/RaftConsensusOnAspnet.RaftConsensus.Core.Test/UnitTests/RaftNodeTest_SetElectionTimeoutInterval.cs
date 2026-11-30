@@ -45,7 +45,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeElectionTcs.SetResult();
-                node.Stop();
+                node.SignalStop();
                 return Task.CompletedTask;
             };
 
@@ -112,7 +112,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             DateTime actualTime = await voteRequestTimeStamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -162,7 +162,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

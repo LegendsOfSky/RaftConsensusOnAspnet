@@ -19,6 +19,7 @@ public class RaftNode
         get => persistentMetadataStorage.CurrentTerm;
         private set => persistentMetadataStorage.CurrentTerm = value;
     }
+    public bool IsRunning => raftState.started;
     public Guid? LeaderId { get; private set; }
     public IReadOnlyList<LogEntry> LogEntries => persistentLogEntriesStorage;
     public Guid NodeId { get; }
@@ -28,7 +29,7 @@ public class RaftNode
         get;
         set
         {
-            if (stopRaftTcs is not null && !stopRaftTcs.Task.IsCompleted)
+            if (raftState.started)
                 throw new InvalidOperationException();
             field = value;
         }
@@ -46,7 +47,7 @@ public class RaftNode
         get;
         set
         {
-            if (stopRaftTcs is not null && !stopRaftTcs.Task.IsCompleted)
+            if (raftState.started)
                 throw new InvalidOperationException();
             field = value;
         }
@@ -60,7 +61,7 @@ public class RaftNode
         get;
         set
         {
-            if (stopRaftTcs is not null && !stopRaftTcs.Task.IsCompleted)
+            if (raftState.started)
                 throw new InvalidOperationException();
             field = value;
         }
@@ -94,7 +95,7 @@ public class RaftNode
     private int nodeCount;
     private TaskCompletionSource revertToFollowerTcs;
     private TaskCompletionSource receiveHeartBeatTcs;
-    private TaskCompletionSource? stopRaftTcs;
+    private (bool started , TaskCompletionSource stopSignalTcs) raftState;
 
 
     public RaftNode(RaftNodeOptions options , RaftNodeTraces traces)
@@ -123,6 +124,7 @@ public class RaftNode
         commitIndex = 0;
         (nextIndexes , matchIndexes) = ([] , []);
         (electionTimeoutInterval , heartBeatInterval) = (options.ElectionTimeOutInterval , options.HeartBeatInterval);
+        raftState = (false , new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
         #endregion
 
         #region Initialize fields for intra-node notification and inter-node messaging
@@ -155,12 +157,14 @@ public class RaftNode
     #region Major API
     public async Task StartAsync()
     {
+        if (Interlocked.CompareExchange(ref raftState.started , true , false))
+            throw new InvalidOperationException("Raft has already been started.");
+
         standardTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
         debugTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
-        stopRaftTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         if (persistentLogEntriesStorage.Count == 0)
             persistentLogEntriesStorage.Add(new LogEntry { Term = 0 });
-        while (!stopRaftTcs.Task.IsCompleted)
+        while (!raftState.stopSignalTcs.Task.IsCompleted)
             switch (Role)
             {
                 case NodeRole.Follower:  await RunAsFollowerAsync();  break;
@@ -170,9 +174,10 @@ public class RaftNode
             }
         standardTrace.TraceEvent(TraceEventType.Stop , 0 , "Raft node stop.");
         debugTrace.TraceEvent(TraceEventType.Stop , 0 , "Raft node stop.");
+        raftState = (false , new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
     }
 
-    public void Stop() => stopRaftTcs?.TrySetResult();
+    public void SignalStop() => raftState.stopSignalTcs.TrySetResult();
 
     public (bool Success , bool KeyFound , object? Value) GetValue(string key)
     {
@@ -541,7 +546,7 @@ public class RaftNode
     private void InitCandidateSignalReceiver(
         out Task raftStopSignal , out Task waitForElectionIntervalChange , out Task waitForNodeCountChange , out Task waitForRevertToFollowerSignal)
     {
-        raftStopSignal = stopRaftTcs?.Task ?? throw new InvalidOperationException();
+        raftStopSignal = raftState.stopSignalTcs.Task;
         waitForElectionIntervalChange = changeElectionIntervalTcs.Task;
         waitForNodeCountChange = changeNodeCountTcs.Task;
         waitForRevertToFollowerSignal = revertToFollowerTcs.Task;
@@ -662,7 +667,7 @@ public class RaftNode
 
     private async Task RunAsFollowerAsync()
     {
-        Task raftStopSignal = stopRaftTcs?.Task ?? throw new InvalidOperationException();
+        Task raftStopSignal = raftState.stopSignalTcs.Task;
 
         string routePrefix = ComputeRoutePrefix(NodeId , null , null);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"runAsFollower",-20}>";
@@ -702,7 +707,7 @@ public class RaftNode
 
     private async Task RunAsLeaderAsync()
     {
-        Task raftStopSignal = stopRaftTcs?.Task ?? throw new InvalidOperationException();
+        Task raftStopSignal = raftState.stopSignalTcs.Task;
         Task waitForRevertToFollowerSignal = revertToFollowerTcs.Task;
 
         standardTrace.TraceEvent(TraceEventType.Verbose , 0 , "Begin as raft leader.");
@@ -813,7 +818,7 @@ public class RaftNode
 
     private void ThrowIfRaftNodeNotStarted()
     {
-        if (stopRaftTcs is null || stopRaftTcs.Task.IsCompleted)
+        if (!raftState.started)
             throw new InvalidOperationException("Cannot handle any request before Raft node starts.");
     }
 
