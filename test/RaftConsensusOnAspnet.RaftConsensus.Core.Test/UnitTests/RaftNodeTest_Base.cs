@@ -906,5 +906,32 @@ public class RaftNodeTest_Base : RaftNodeTest
             await nodeStart;
         }
     }
+
+    [Fact]
+    private async Task Property_SendAppendEntriesRequestsToOtherNodes_ChangeWhenRaftStart_ThrowsInvalidOperationException()
+    {
+        const string SecondGuidFragment = "9bfc";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Task nodeStart = node.StartAsync();
+            Assert.Throws<InvalidOperationException>(
+                    () => node.SendAppendEntriesRequestsToOtherNodes += (_ , _ , _ , _ , _) => Task.CompletedTask
+                );
+            node.Stop();
+            await nodeStart;
+        }
+    }
     #endregion
 }
