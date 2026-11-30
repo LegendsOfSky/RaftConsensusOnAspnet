@@ -180,7 +180,7 @@ public class RaftNode
 
     public void SignalStop() => raftState.stopSignalTcs.TrySetResult();
 
-    public (bool Success , bool KeyFound , object? Value) GetValue(string key)
+    public (bool Success , bool? ValueDeleted , object? Value) GetValue(string key)
     {
         string routePrefix = ComputeRoutePrefix(NodeId , null , null);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"GetValue",-20}>";
@@ -192,13 +192,13 @@ public class RaftNode
                 {
                     case LogEntryOperation.Put:
                         debugTrace.TraceInformation($"{loggingPrefix}: Value founded ({key}: {persistentLogEntriesStorage[i].GetValue()}).");
-                        return (true , true , persistentLogEntriesStorage[i].GetValue());
+                        return (true , false , persistentLogEntriesStorage[i].GetValue());
                     case LogEntryOperation.Delete:
                         debugTrace.TraceInformation($"{loggingPrefix}: This value (key = {key}) has been deleted.");
-                        return (true , false , null);
+                        return (true , true , null);
                 }
 
-        return (false , false , null);
+        return (false , null , null);
     }
 
     /// <returns>
