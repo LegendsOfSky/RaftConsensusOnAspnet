@@ -297,7 +297,7 @@ public class RaftNode
         if (heartBeatIntervalIn < MinHeartBeatInterval)
         {
             debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: Invalid heart beat interval.");
-            return;
+            throw new ArgumentOutOfRangeException(nameof(heartBeatIntervalIn));
         }
 
         heartBeatInterval = heartBeatIntervalIn;
