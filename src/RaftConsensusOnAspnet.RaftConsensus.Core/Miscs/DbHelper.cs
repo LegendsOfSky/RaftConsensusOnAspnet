@@ -1,10 +1,12 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.Data.Sqlite;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
 
 public static class DbHelper
 {
+    [ExcludeFromCodeCoverage]
     public static SqliteConnection CreateNewConnection(string dbFilePath)
     {
         SqliteConnection connection = new SqliteConnection($"Data Source={dbFilePath}");
