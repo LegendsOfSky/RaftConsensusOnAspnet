@@ -207,6 +207,8 @@ public class RaftNode
     /// </returns>
     public async Task<(bool Success , bool WrongNode , bool? KeyFound)> ProposeAsync(LogEntryOperation operation , string? key , object? value)
     {
+        ThrowIfRaftNodeNotStarted();
+
         Task waitForRevertToFollowerSignal = revertToFollowerTcs.Task;
 
         string routePrefix = ComputeRoutePrefix(NodeId , null , null);
@@ -300,6 +302,8 @@ public class RaftNode
     #region Inter-node API
     public AppendEntriesReply HandleAppendEntries(AppendEntriesArgs args)
     {
+        ThrowIfRaftNodeNotStarted();
+
         string routePrefix = ComputeRoutePrefix(NodeId , args.ReceiverId , args.RequesterId);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"HandleAppendEntries",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN");
@@ -382,6 +386,8 @@ public class RaftNode
 
     public VoteRequestReply HandleVoteRequest(VoteRequestArgs args)
     {
+        ThrowIfRaftNodeNotStarted();
+
         string routePrefix = ComputeRoutePrefix(NodeId , args.ReceiverId , args.RequesterId);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"HandleVoteRequest",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN");
@@ -787,6 +793,12 @@ public class RaftNode
                     => ((Func<Guid , Guid , int , int , Task>)requestFunction).Invoke(requestId , NodeId , commitIndex , persistentLogEntriesStorage[commitIndex].Term)
             );
         return requestId;
+    }
+
+    private void ThrowIfRaftNodeNotStarted()
+    {
+        if (stopRaftTcs is null || stopRaftTcs.Task.IsCompleted)
+            throw new InvalidOperationException("Cannot handle any request before Raft node starts.");
     }
 
     private bool TryProcessNonPreemptiveTaskWhenRunAsCandidate(
