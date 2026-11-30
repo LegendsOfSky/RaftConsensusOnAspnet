@@ -1,14 +1,36 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+﻿using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 
-[ExcludeFromCodeCoverage]
 public record AppendEntriesArgs : RequestMessageBase
 {
-    public int PreviousLogIndex;
-    public int PreviousLogTerm;
-    public int LeaderCommit;
-    public required IReadOnlyList<LogEntry> Entries;
+    public int PreviousLogIndex
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value , 0);
+            field = value;
+        }
+    }
+    public int PreviousLogTerm
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value , 0);
+            field = value;
+        }
+    }
+    public int LeaderCommit
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value , 0);
+            field = value;
+        }
+    }
+    public required IReadOnlyList<LogEntry> Entries { get; set; }
 }

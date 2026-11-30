@@ -166,7 +166,7 @@ public class Program
                     #region Bind endpoint to bussiness logic
                     app.MapDelete("/api/node" , (IHostApplicationLifetime lifetime) =>  // WARNING: keep this API hide behind proxy
                         {
-                            s_RaftNode?.Stop();
+                            s_RaftNode?.SignalStop();
                             lifetime.StopApplication();
                             return Results.Ok("Shutting down");
                         })

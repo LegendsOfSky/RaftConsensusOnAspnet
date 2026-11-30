@@ -5,7 +5,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_HandleAppendEntries))]
@@ -61,7 +61,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.True(reply.AppendSuccess , "Expect append entries success, but rejected.");
             Assert.Equal(0 , node.CurrentTerm);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -96,7 +96,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(1 , node.CurrentTerm);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -134,7 +134,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             reply = SendHeartBeat(node , node2Id , node.CurrentTerm - 1);
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeed.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -213,7 +213,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                 );
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeed.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -263,7 +263,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                 );
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeed.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -361,7 +361,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Single(node.LogEntries);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -419,7 +419,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             foreach (LogEntry entry in node.LogEntries.Skip(1))
                 Assert.Equal(1 , entry.Term);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -473,7 +473,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
             Assert.Single(node.LogEntries);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -519,7 +519,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
             Assert.Single(node.LogEntries);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -564,8 +564,46 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");
             Assert.Single(node.LogEntries);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task HandleAppendEntries_RaftNotRunning_ThrowInvalidOperationException()
+    {
+        const string SecondGuidFragment = "da3d";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = Task.Run(PerformTest , TestContext.Current.CancellationToken);
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        void PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Throws<InvalidOperationException>(
+                    () => node.HandleAppendEntries(
+                            new AppendEntriesArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+
+                                LeaderCommit     = 0 ,
+                                PreviousLogIndex = 0 ,
+                                PreviousLogTerm  = 0 ,
+                                Entries = [] ,
+                            }
+                        )
+                );
         }
     }
 
@@ -624,7 +662,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
 
@@ -651,7 +689,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

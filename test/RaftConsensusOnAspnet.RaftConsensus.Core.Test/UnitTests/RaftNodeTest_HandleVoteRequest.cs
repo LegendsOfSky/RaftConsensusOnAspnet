@@ -4,7 +4,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Models;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_HandleVoteRequest))]
@@ -70,7 +70,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(reply.VoteGranted , "Expect vote granted, but rejected");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -127,7 +127,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(reply.VoteGranted , "Expect vote granted, but rejected");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -184,7 +184,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(reply.VoteGranted , "Expect vote rejected, but granted");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -252,7 +252,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(voteResponse.VoteGranted , "Expect vote rejected, but granted.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -329,7 +329,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -407,7 +407,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -460,7 +460,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(voteResponse.VoteGranted , "Expect vote reject (because requestee has voted for another node), but granted.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -512,7 +512,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted (because requestee has previously voted for requester), but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -565,7 +565,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.True(voteResponse.VoteGranted , "Expect vote granted, but rejected.");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -608,8 +608,55 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                 );
             Assert.False(reply.VoteGranted , "Expect vote rejected, but granted");
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
+        }
+    }
+
+    [Fact]
+    private async Task HandleVoteRequest_RaftNotRunning_ThrowInvalidOperationException()
+    {
+        const string SecondGuidFragment = "da3d";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = Task.Run(PerformTest , TestContext.Current.CancellationToken);
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        void PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Throws<InvalidOperationException>(
+                    () => node.HandleVoteRequest(
+                            new VoteRequestArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+                                RequesterLastLogIndex = 0 ,
+                                RequesterLastLogTerm = 0 ,
+                            }
+                        )
+                );
+            Assert.Throws<InvalidOperationException>(  // It should always grant votes because requester has always the most updated log.
+                    () => node.HandleVoteRequest(
+                            new VoteRequestArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+                                RequesterLastLogIndex = int.MaxValue ,
+                                RequesterLastLogTerm = int.MaxValue ,
+                            }
+                        )
+                );
         }
     }
 
@@ -665,7 +712,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
 
@@ -692,7 +739,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await Task.Delay(DatabaseCommitBufferPeriod);
             Assert.Equal(NodeRole.Follower , node.Role);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }

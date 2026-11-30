@@ -2,7 +2,7 @@
 using System.Threading.Channels;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_SetElectionTimeoutInterval))]
@@ -20,7 +20,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtFollowerPhase_UseNewTimerToWaitForHeartBeatSignal(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtFollowerPhase_UseNewTimerToWaitForHeartBeatSignal(int electionInterval)
     {
         const int DelayBeforeElectionTimeoutChanged = 200;
 
@@ -40,12 +40,12 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-b568-0000-0000-000000000001");
 
             InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(nodeId , 1 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(nodeId , 2 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeBecomeElectionTcs.SetResult();
-                node.Stop();
+                node.SignalStop();
                 return Task.CompletedTask;
             };
 
@@ -76,7 +76,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtCandidatePhase_UseNewTimerToWaitForResponseBeforeTimeout(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtCandidatePhase_UseNewTimerToWaitForResponseBeforeTimeout(int electionInterval)
     {
         const int InitialElectionInterval = 500;
 
@@ -97,7 +97,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             Channel<DateTime> voteRequestTimeStamp = Channel.CreateUnbounded<DateTime>();
 
             InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(nodeId , 1 , InitialElectionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(nodeId , 2 , InitialElectionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += async (_ , _ , _ , _) =>
             {
                 ValueTask writeTimeStamp = voteRequestTimeStamp.Writer.WriteAsync(DateTime.Now);
@@ -112,7 +112,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             DateTime actualTime = await voteRequestTimeStamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -122,7 +122,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
     [InlineData(1500)]
     [InlineData(2000)]
     [InlineData(2500)]
-    private async Task SetElectionTimeoutInterval_ElectionTimeoutChangedAtLeaderPhase_DoNothing(int electionInterval)
+    private async Task SetElectionTimeoutInterval_ChangedAtLeaderPhase_DoNothing(int electionInterval)
     {
         const int InitialElectionInterval = 500;
         const int HeartBeatInterval = 1000;
@@ -162,8 +162,32 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
+    }
+
+    [Fact]
+    private void SetElectionTimeoutInterval_ChangeWhenNodeIsNotRunning_SuccessWithoutThrow()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 0; i < Margin; i++)
+            node.SetElectionTimeoutInterval(RaftNode.MinElectionTimeoutInterval + Margin);
+        for (int i = 0; i < Margin; i++)
+            node.SetElectionTimeoutInterval(int.MaxValue - Margin);
+    }
+
+    [Fact]
+    private void SetElectionTimeoutInterval_SetWithInvalidRange_ThrowsArgumentOutOfRangeException()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 1; i <= Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetElectionTimeoutInterval(RaftNode.MinElectionTimeoutInterval - Margin));
+        for (int i = 0; i < Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetElectionTimeoutInterval(int.MinValue + Margin));
     }
 }

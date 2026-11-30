@@ -1,12 +1,11 @@
 ﻿using System.Diagnostics;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.TestHelpers;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 public class RaftNodeTest
 {
@@ -126,7 +125,7 @@ public class RaftNodeTest
         };
 
     protected static RaftNode CreateBlankTestNode(Guid nodeId , int nodeCount , int electionTimeoutInterval , int heartBeatInterval ,
-                                                  TraceListener[] standardTraceListeners , TraceListener[] debugTraceListeners)
+                                                  TraceListener[]? standardTraceListeners , TraceListener[]? debugTraceListeners)
         => CreateBlankTestNode(
                 nodeId , nodeCount , electionTimeoutInterval , heartBeatInterval   ,
                 new FakeLogEntriesToxicStorage(nodeId , standardTraceListeners , debugTraceListeners) ,

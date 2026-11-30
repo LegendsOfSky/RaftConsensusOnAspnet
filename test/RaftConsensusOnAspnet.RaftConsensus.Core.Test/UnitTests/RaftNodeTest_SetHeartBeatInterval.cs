@@ -2,7 +2,7 @@
 using System.Threading.Channels;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.RaftNodeTest;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 // ReSharper disable once InconsistentNaming
 [Collection(nameof(RaftNodeTest_SetHeartBeatInterval))]
@@ -47,7 +47,7 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             {
                 await timestamp.Writer.WriteAsync(DateTime.Now);
                 node.SetHeartBeatInterval(heartBeatInterval);
-                node.Stop();
+                node.SignalStop();
             };
 
             Task nodeStart = node.StartAsync();
@@ -105,7 +105,7 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
     }
@@ -154,8 +154,32 @@ public class RaftNodeTest_SetHeartBeatInterval : RaftNodeTest
             DateTime actualTime = await timestamp.Reader.ReadAsync();
             Assert.InRange((actualTime - expectTime).Milliseconds , -MaxTimeDeviation , MaxTimeDeviation);
 
-            node.Stop();
+            node.SignalStop();
             await nodeStart;
         }
+    }
+
+    [Fact]
+    private void SetHeartBeatInterval_ChangeWhenNodeIsNotRunning_SuccessWithoutThrow()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 0; i < Margin; i++)
+            node.SetHeartBeatInterval(RaftNode.MinElectionTimeoutInterval + Margin);
+        for (int i = 0; i < Margin; i++)
+            node.SetHeartBeatInterval(int.MaxValue - Margin);
+    }
+
+    [Fact]
+    private void SetHeartBeatInterval_SetWithInvalidRange_ThrowsArgumentOutOfRangeException()
+    {
+        const int Margin = 5000;
+
+        RaftNode node = CreateBlankTestNode(Guid.NewGuid() , 2 , RaftNode.MinElectionTimeoutInterval , RaftNode.MinHeartBeatInterval , [] , []);
+        for (int i = 1; i <= Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetHeartBeatInterval(RaftNode.MinHeartBeatInterval - Margin));
+        for (int i = 0; i < Margin; i++)
+            Assert.Throws<ArgumentOutOfRangeException>(() => node.SetHeartBeatInterval(int.MinValue + Margin));
     }
 }

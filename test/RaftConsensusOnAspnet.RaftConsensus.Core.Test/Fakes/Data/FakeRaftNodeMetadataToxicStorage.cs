@@ -10,38 +10,55 @@ public class FakeRaftNodeMetadataToxicStorage : ToxicStorageBase , IRaftNodeMeta
     {
         get
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             WaitForProcessingDelay();
             return field;
         }
         set
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             WaitForProcessingDelay();
             ThrowAndTraceIfUncommittable();
             field = value;
         }
     }
+    public bool RemovedExistingData => FirstDataClearInfo == (0 , true);
     public (Guid VoteFor , int TermOfVote) VoteInfo
     {
         get
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             return field;
         }
         set
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             WaitForProcessingDelay();
             ThrowAndTraceIfUncommittable();
             field = value;
         }
     }
+
+    private (int NonDataClearMethodCallsBefore , bool DataCleared) FirstDataClearInfo;
 
 
     public FakeRaftNodeMetadataToxicStorage(
         Guid nodeId , IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
+        FirstDataClearInfo = (0 , false);
+
         /* Setup logging */
         standardTrace = new TraceSource($"{"LogEntry",-12}.{nodeId}" , SourceLevels.All);  // <--+-< standard trace
         standardTrace.Listeners.Clear();                                                   //    |
@@ -56,6 +73,8 @@ public class FakeRaftNodeMetadataToxicStorage : ToxicStorageBase , IRaftNodeMeta
 
     public void RemoveExistingData()
     {
+        FirstDataClearInfo.DataCleared = true;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         ThrowAndTraceIfUncommittable();

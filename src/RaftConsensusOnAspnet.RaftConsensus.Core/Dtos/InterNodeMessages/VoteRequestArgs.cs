@@ -3,9 +3,24 @@
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 
-[ExcludeFromCodeCoverage]
 public record VoteRequestArgs : RequestMessageBase
 {
-    public int RequesterLastLogTerm { get; set; }
-    public int RequesterLastLogIndex { get; set; }
+    public int RequesterLastLogIndex
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value , 0);
+            field = value;
+        }
+    }
+    public int RequesterLastLogTerm
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value , 0);
+            field = value;
+        }
+    }
 }
