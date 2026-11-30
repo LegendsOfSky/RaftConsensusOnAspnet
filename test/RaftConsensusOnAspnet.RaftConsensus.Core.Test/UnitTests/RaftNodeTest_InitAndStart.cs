@@ -375,7 +375,7 @@ public class RaftNodeTest_InitAndStart : RaftNodeTest
             TaskCompletionSource nodeTimeoutTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(node1Id , 1 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 2 , ElectionTimeoutInterval , HeartBeatInterval , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
                 nodeTimeoutTcs.SetResult();

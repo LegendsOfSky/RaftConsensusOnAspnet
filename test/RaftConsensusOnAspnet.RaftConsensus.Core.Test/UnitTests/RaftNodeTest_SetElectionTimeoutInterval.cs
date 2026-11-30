@@ -40,7 +40,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             Guid nodeId = Guid.Parse($"{InitialGuidFragment}-b568-0000-0000-000000000001");
 
             InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(nodeId , 1 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(nodeId , 2 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
             TaskCompletionSource nodeBecomeElectionTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             node.SendVoteRequestToOtherNodes += (_ , _ , _ , _) =>
             {
@@ -97,7 +97,7 @@ public class RaftNodeTest_SetElectionTimeoutInterval : RaftNodeTest
             Channel<DateTime> voteRequestTimeStamp = Channel.CreateUnbounded<DateTime>();
 
             InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(nodeId , 1 , InitialElectionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(nodeId , 2 , InitialElectionInterval , int.MaxValue , standardTraceListeners , debugTraceListeners);
             node.SendVoteRequestToOtherNodes += async (_ , _ , _ , _) =>
             {
                 ValueTask writeTimeStamp = voteRequestTimeStamp.Writer.WriteAsync(DateTime.Now);
