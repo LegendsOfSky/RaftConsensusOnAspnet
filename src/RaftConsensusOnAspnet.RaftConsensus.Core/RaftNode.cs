@@ -421,7 +421,6 @@ public class RaftNode
             ReceiverId = args.RequesterId ,
             ReplierId = NodeId ,
             ReplierTerm = CurrentTerm ,
-            TermOfRequest = args.RequesterTerm ,
             VoteGranted = false ,
         };
 
@@ -612,7 +611,7 @@ public class RaftNode
                     VoteRequestReply reply = await voteRequestReplyChannel.Reader.ReadAsync();
 
                     /* ignore old reply */
-                    if (reply.RequestId != requestId || reply.TermOfRequest != CurrentTerm)
+                    if (reply.RequestId != requestId)
                     {
                         debugTrace.TraceInformation($"{loggingPrefix}: Old reply received from node {GetDebugNodeIntId(reply.ReplierId)}.");
                         continue;
