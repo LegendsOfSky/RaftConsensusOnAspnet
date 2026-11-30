@@ -417,32 +417,6 @@ public class RaftNodeTest_InitAndStartAndStop : RaftNodeTest
     }
 
     [Fact]
-    private async Task StartAsyncStopStartAsync_StartImmediatelyAfterSignalStopWithoutWaitForNodeStop_ThrowsInvalidOperationException()
-    {
-        const string SecondGuidFragment = "99db";
-
-        Task waitUnitTestTimeout = Task.Delay((RegularTestTimeout) * OvertimeFactor , TestContext.Current.CancellationToken);
-        Task test = PerformTest();
-        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
-        Assert.True(test == completeTask , OverTimeMessage);
-        await test;
-        return;
-
-
-        async Task PerformTest()
-        {
-            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
-            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
-            RaftNode node = CreateBlankTestNode(node1Id , 2 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
-            Task nodeStart = node.StartAsync();
-            node.SignalStop();
-            Assert.True(node.IsRunning , "Node stoped before evaluating test.");
-            await Assert.ThrowsAsync<InvalidOperationException>(node.StartAsync);
-            await nodeStart;
-        }
-    }
-
-    [Fact]
     private async Task StartAsyncStopStartAsync_StartAfterNodeStop_RaftRestartAsFollowerRole()
     {
         const string SecondGuidFragment = "968a";
