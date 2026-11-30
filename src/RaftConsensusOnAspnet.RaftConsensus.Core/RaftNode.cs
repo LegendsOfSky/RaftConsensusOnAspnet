@@ -72,6 +72,10 @@ public class RaftNode
         set => persistentMetadataStorage.VoteInfo = value;
     }
 
+    public const int MinElectionTimeoutInterval = 100;
+    public const int MinHeartBeatInterval = 50;
+    public const int MinNodeCount = 2;
+
     private readonly Channel<AppendEntriesReply> appendEntriesReplyChannel;
     private readonly TraceSource debugTrace;
     private readonly ILogEntriesPersistentStorage persistentLogEntriesStorage;
@@ -95,7 +99,7 @@ public class RaftNode
 
     public RaftNode(RaftNodeOptions options , RaftNodeTraces traces)
     {
-        NodeId = options.NodeId ?? Guid.NewGuid();
+        NodeId = options.NodeId;
 
         #region Initialize persistent storages
         bool useBuildInDatabase = options.CustomLogEntriesPersistentStorage is null || options.CustomRaftNodeMetadataPersistentStorage is null;
