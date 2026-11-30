@@ -351,7 +351,8 @@ public class RaftNodeTest_Constructor : RaftNodeTest
 
             // run node for initial data generation
             RaftNode node = CreateBlankTestNode(
-                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval   , logEntriesStorage , raftMetadataStorage , standardTraceListeners , debugTraceListeners
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , logEntriesStorage , raftMetadataStorage ,
+                    standardTraceListeners , debugTraceListeners
                 );
             node.SendVoteRequestToOtherNodes += CreateSendVoteRequestToOtherNodesWithAlwaysSuccessFunction(node , [node2Id , node3Id] , null , null);
             node.SendAppendEntriesRequestsToOtherNodes += CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
@@ -459,6 +460,41 @@ public class RaftNodeTest_Constructor : RaftNodeTest
 
             node.SignalStop();
             await round2;
+        }
+    }
+
+    [Fact]
+    private async Task ConstructorInit_StartWithRemoveExistData_PersistentStorageRemoveDataBeforeOtherWork()
+    {
+        const int ElectionTimeoutInterval = int.MaxValue;
+        const int HeartBeatInterval = int.MaxValue;
+        const string SecondGuidFragment = "0e86";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = PerformTest();
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        async Task PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            FakeLogEntriesToxicStorage logEntriesStorage = new FakeLogEntriesToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            FakeRaftNodeMetadataToxicStorage raftMetadataStorage = new FakeRaftNodeMetadataToxicStorage(node1Id , standardTraceListeners , debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(
+                    node1Id , 3 , ElectionTimeoutInterval , HeartBeatInterval , logEntriesStorage , raftMetadataStorage ,
+                    standardTraceListeners , debugTraceListeners
+                );
+            Task nodeStart = node.StartAsync();
+            node.SignalStop();
+            await nodeStart;
+
+            Assert.True(logEntriesStorage.RemovedExistingData);
+            Assert.True(raftMetadataStorage.RemovedExistingData);
         }
     }
     #endregion

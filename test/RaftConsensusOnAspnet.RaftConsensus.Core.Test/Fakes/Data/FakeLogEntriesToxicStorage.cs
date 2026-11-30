@@ -12,6 +12,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     {
         get
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             WaitForProcessingDelay();
             return logEntries[index];
@@ -22,6 +25,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     {
         get
         {
+            if (!FirstDataClearInfo.DataCleared)
+                FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
             ThrowAndTraceIfCorrupted();
             WaitForProcessingDelay();
             return logEntries.Count;
@@ -29,14 +35,18 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
     /// <inheritdoc/>
     public bool IsReadOnly => false;
+    public bool RemovedExistingData => FirstDataClearInfo == (0 , true);
 
     private readonly List<LogEntry> logEntries;
+    private (int NonDataClearMethodCallsBefore , bool DataCleared) FirstDataClearInfo;
 
 
     public FakeLogEntriesToxicStorage(
         Guid nodeId , IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
         logEntries = [];
+
+        FirstDataClearInfo = (0 , false);
 
         /* Setup logging */
         standardTrace = new TraceSource($"{"LogEntry",-12}.{nodeId}" , SourceLevels.All);  // <--+-< standard trace
@@ -62,6 +72,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public bool Contains(LogEntry item)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         return logEntries.Contains(item);
@@ -70,6 +83,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public void CopyTo(LogEntry[] array , int arrayIndex)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         logEntries.CopyTo(array , arrayIndex);
@@ -78,6 +94,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public IEnumerator<LogEntry> GetEnumerator()
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         return logEntries.GetEnumerator();
@@ -86,6 +105,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     IEnumerator IEnumerable.GetEnumerator()
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         return logEntries.GetEnumerator();
@@ -94,6 +116,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public int IndexOf(LogEntry item)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         try
         {
             ThrowAndTraceIfCorrupted();
@@ -106,6 +131,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public void Insert(int index , LogEntry item)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         ThrowAndTraceIfCorrupted();
         WaitForProcessingDelay();
         ThrowAndTraceIfUncommittable();
@@ -114,6 +142,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
 
     public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<LogEntry> entriesToAppend , int startIndex)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         try
         {
             ThrowAndTraceIfCorrupted();
@@ -130,6 +161,9 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public bool Remove(LogEntry item)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         try
         {
             ThrowAndTraceIfCorrupted();
@@ -143,10 +177,17 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     /// <inheritdoc/>
     public void RemoveAt(int index) => RemoveRange(index , 1);
 
-    public void RemoveExistingData() => RemoveRange(0 , logEntries.Count);
+    public void RemoveExistingData()
+    {
+        FirstDataClearInfo.DataCleared = true;
+        RemoveRange(0 , logEntries.Count);
+    }
 
     public void RemoveRange(int start , int count)
     {
+        if (!FirstDataClearInfo.DataCleared)
+            FirstDataClearInfo.NonDataClearMethodCallsBefore++;
+
         try
         {
             ThrowAndTraceIfCorrupted();
