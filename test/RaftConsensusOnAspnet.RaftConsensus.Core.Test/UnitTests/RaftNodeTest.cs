@@ -125,7 +125,7 @@ public class RaftNodeTest
         };
 
     protected static RaftNode CreateBlankTestNode(Guid nodeId , int nodeCount , int electionTimeoutInterval , int heartBeatInterval ,
-                                                  TraceListener[] standardTraceListeners , TraceListener[] debugTraceListeners)
+                                                  TraceListener[]? standardTraceListeners , TraceListener[]? debugTraceListeners)
         => CreateBlankTestNode(
                 nodeId , nodeCount , electionTimeoutInterval , heartBeatInterval   ,
                 new FakeLogEntriesToxicStorage(nodeId , standardTraceListeners , debugTraceListeners) ,
