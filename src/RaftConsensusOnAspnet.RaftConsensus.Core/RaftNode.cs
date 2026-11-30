@@ -275,6 +275,12 @@ public class RaftNode
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"SetElectionTimeout",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN (interval = {electionTimeoutIntervalIn})");
 
+        if (electionTimeoutIntervalIn < MinElectionTimeoutInterval)
+        {
+            debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: Invalid election timeout interval.");
+            return;
+        }
+
         electionTimeoutInterval = electionTimeoutIntervalIn;
         changeElectionIntervalTcs.TrySetResult();
         changeElectionIntervalTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -287,6 +293,12 @@ public class RaftNode
         string routePrefix = ComputeRoutePrefix(NodeId , null , null);
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"SetHeartBeatInterval",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN (interval = {heartBeatIntervalIn})");
+
+        if (heartBeatIntervalIn < MinHeartBeatInterval)
+        {
+            debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: Invalid heart beat interval.");
+            return;
+        }
 
         heartBeatInterval = heartBeatIntervalIn;
         changeHeartBeatIntervalTcs.TrySetResult();
