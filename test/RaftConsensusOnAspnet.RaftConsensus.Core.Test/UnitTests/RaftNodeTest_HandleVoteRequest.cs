@@ -614,6 +614,53 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
     }
 
     [Fact]
+    private async Task HandleVoteRequest_RaftNotRunning_ThrowInvalidOperationException()
+    {
+        const string SecondGuidFragment = "da3d";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = Task.Run(PerformTest , TestContext.Current.CancellationToken);
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        void PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Throws<InvalidOperationException>(
+                    () => node.HandleVoteRequest(
+                            new VoteRequestArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+                                RequesterLastLogIndex = 0 ,
+                                RequesterLastLogTerm = 0 ,
+                            }
+                        )
+                );
+            Assert.Throws<InvalidOperationException>(  // It should always grant votes because requester has always the most updated log.
+                    () => node.HandleVoteRequest(
+                            new VoteRequestArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+                                RequesterLastLogIndex = int.MaxValue ,
+                                RequesterLastLogTerm = int.MaxValue ,
+                            }
+                        )
+                );
+        }
+    }
+
+    [Fact]
     private async Task HandleVoteRequest_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower()
     {
         const int ElectionTimeoutInterval = 500;

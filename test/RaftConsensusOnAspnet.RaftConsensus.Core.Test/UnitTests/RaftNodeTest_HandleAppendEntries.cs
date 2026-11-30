@@ -570,6 +570,44 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
     }
 
     [Fact]
+    private async Task HandleAppendEntries_RaftNotRunning_ThrowInvalidOperationException()
+    {
+        const string SecondGuidFragment = "da3d";
+
+        Task waitUnitTestTimeout = Task.Delay(RegularTestTimeout * OvertimeFactor , TestContext.Current.CancellationToken);
+        Task test = Task.Run(PerformTest , TestContext.Current.CancellationToken);
+        Task completeTask = await Task.WhenAny(waitUnitTestTimeout , test);
+        Assert.True(test == completeTask , OverTimeMessage);
+        await test;
+        return;
+
+
+        void PerformTest()
+        {
+            Guid node1Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000001");
+            Guid node2Id = Guid.Parse($"{InitialGuidFragment}-{SecondGuidFragment}-0000-0000-000000000002");
+
+            InitInMemoryTrace(out TraceListener[] standardTraceListeners , out TraceListener[] debugTraceListeners);
+            RaftNode node = CreateBlankTestNode(node1Id , 3 , int.MaxValue , int.MaxValue , standardTraceListeners , debugTraceListeners);
+            Assert.Throws<InvalidOperationException>(
+                    () => node.HandleAppendEntries(
+                            new AppendEntriesArgs
+                            {
+                                RequesterId = node2Id ,
+                                RequesterTerm = 0 ,
+                                ReceiverId = node.NodeId ,
+
+                                LeaderCommit     = 0 ,
+                                PreviousLogIndex = 0 ,
+                                PreviousLogTerm  = 0 ,
+                                Entries = [] ,
+                            }
+                        )
+                );
+        }
+    }
+
+    [Fact]
     private async Task HandleAppendEntries_RequesterTermLargerThanRequesteeTerm_AdvanceToRequesterTermAndBecomeFollower()
     {
         const int ElectionTimeoutInterval = 500;
