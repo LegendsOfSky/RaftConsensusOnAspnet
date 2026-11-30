@@ -278,7 +278,7 @@ public class RaftNode
         if (electionTimeoutIntervalIn < MinElectionTimeoutInterval)
         {
             debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: Invalid election timeout interval.");
-            return;
+            throw new ArgumentOutOfRangeException(nameof(electionTimeoutIntervalIn));
         }
 
         electionTimeoutInterval = electionTimeoutIntervalIn;
