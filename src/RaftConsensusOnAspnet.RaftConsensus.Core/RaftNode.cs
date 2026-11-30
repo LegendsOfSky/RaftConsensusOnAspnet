@@ -186,7 +186,7 @@ public class RaftNode
         string loggingPrefix = $"<{routePrefix} Term {CurrentTerm} {"GetValue",-20}>";
         debugTrace.TraceEvent(TraceEventType.Verbose , 0 , $"{loggingPrefix}: BEGIN (Key = {key})");
 
-        for (int i = commitIndex; i >= 0; i--)
+        for (int i = Math.Min(commitIndex , persistentLogEntriesStorage.Count - 1); i >= 0; i--)
             if (persistentLogEntriesStorage[i].Key == key)
                 switch (persistentLogEntriesStorage[i].Operation)
                 {
