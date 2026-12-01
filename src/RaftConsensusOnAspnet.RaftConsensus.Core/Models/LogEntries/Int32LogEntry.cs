@@ -49,7 +49,7 @@ public record Int32LogEntry : LogEntry
     /// <inheritdoc />
     public override int GetHashCode() => Guid.GetHashCode();
 
-    public override string GetLogType()  => LogType;
+    public override string GetLogType() => LogType;
 
     public override object? GetValue() => Value;
 
