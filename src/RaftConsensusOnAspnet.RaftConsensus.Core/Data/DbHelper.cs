@@ -2,7 +2,7 @@
 using Microsoft.Data.Sqlite;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
 public static class DbHelper
 {

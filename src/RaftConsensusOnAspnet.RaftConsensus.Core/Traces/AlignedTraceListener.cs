@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Traces;
 
 [ExcludeFromCodeCoverage]
 public sealed class AlignedTraceListener : TraceListener

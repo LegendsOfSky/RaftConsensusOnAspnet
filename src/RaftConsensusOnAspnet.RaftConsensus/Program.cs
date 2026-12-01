@@ -4,7 +4,7 @@ using System.CommandLine;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Traces;
 using RaftConsensusOnAspnet.RaftConsensus.Models.Config.Clusters;
 using RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
 

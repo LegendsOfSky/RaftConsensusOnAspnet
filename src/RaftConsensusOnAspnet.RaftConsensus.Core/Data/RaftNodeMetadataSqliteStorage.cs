@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics;
 using Microsoft.Data.Sqlite;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Miscs;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
