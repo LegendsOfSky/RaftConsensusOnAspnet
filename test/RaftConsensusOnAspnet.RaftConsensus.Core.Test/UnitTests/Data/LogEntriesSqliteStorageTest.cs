@@ -211,7 +211,48 @@ public class LogEntriesSqliteStorageTest
     }
 
     [Fact]
-    private void LogEntriesSqliteStorageTest_CopyTo()
+    private void LogEntriesSqliteStorageTest_ContainsWithTestEntryExist()
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        storage.Add(new LogEntry());
+#pragma warning disable xUnit2017
+        Assert.False(storage.Contains(new LogEntry()));  // testing Contains method, therefore ignore warning
+#pragma warning restore xUnit2017
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    private void LogEntriesSqliteStorageTest_CopyTo(int index)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntriesFrom =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        LogEntry[] logEntriesTo = new LogEntry[5 + index];
+        storage.AddRange(logEntriesFrom);
+        storage.CopyTo(logEntriesTo , index);
+        for (int i = 0; i < index; i++)
+            Assert.Null(logEntriesTo[i]);
+        for (int i = 0; i < logEntriesFrom.Length; i++)
+        {
+            Assert.Equal(logEntriesTo[index + i].Key       , storage[i].Key);
+            Assert.Equal(logEntriesTo[index + i].Operation , storage[i].Operation);
+            Assert.Equal(logEntriesTo[index + i].Term      , storage[i].Term);
+        }
+    }
+
+    [Fact]
+    private void LogEntriesSqliteStorageTest_CopyToWithNegativeStartIndex_ThrowArgumentOutOfRangeException()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
         LogEntry[] logEntriesFrom =
@@ -224,13 +265,24 @@ public class LogEntriesSqliteStorageTest
         ];
         LogEntry[] logEntriesTo = new LogEntry[5];
         storage.AddRange(logEntriesFrom);
-        storage.CopyTo(logEntriesTo , 0);
-        for (int i = 0; i < logEntriesTo.Length; i++)
-        {
-            Assert.Equal(logEntriesTo[i].Key       , storage[i].Key);
-            Assert.Equal(logEntriesTo[i].Operation , storage[i].Operation);
-            Assert.Equal(logEntriesTo[i].Term      , storage[i].Term);
-        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.CopyTo(logEntriesTo , -1));
+    }
+
+    [Fact]
+    private void LogEntriesSqliteStorageTest_CopyToWithStartIndexLargerThanOrEqualToCount_ThrowArgumentOutOfRangeException()
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntriesFrom =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        LogEntry[] logEntriesTo = new LogEntry[5];
+        storage.AddRange(logEntriesFrom);
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.CopyTo(logEntriesTo , -1));
     }
 
     [Fact]
@@ -246,8 +298,24 @@ public class LogEntriesSqliteStorageTest
             new LogEntry() ,
         ];
         storage.AddRange(logEntriesFrom);
-        for (int i = 0; i < logEntriesFrom.Length; i++)
-            Assert.Equal(i , storage.IndexOf(logEntriesFrom[i]));
+        Assert.Throws<ArgumentException>(() => storage.CopyTo(logEntriesFrom , logEntriesFrom.Length));
+        Assert.Throws<ArgumentException>(() => storage.CopyTo(logEntriesFrom , logEntriesFrom.Length + 1));
+    }
+
+    [Fact]
+    private void LogEntriesSqliteStorageTest_IndexOfWithNonExistData_ReturnNegativeOne()
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntriesFrom =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        storage.AddRange(logEntriesFrom);
+        Assert.Equal(-1 , storage.IndexOf(new LogEntry()));
     }
 
 
@@ -271,6 +339,24 @@ public class LogEntriesSqliteStorageTest
         storage.AddRange(logEntriesFrom);
         storage.Insert(index , entry);
         Assert.Equal(index , storage.IndexOf(entry));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    private void LogEntriesSqliteStorageTest_InsertToInvalidIndex(int index)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry entry = new LogEntry();
+        LogEntry[] logEntriesFrom =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        storage.AddRange(logEntriesFrom);
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.Insert(index , entry));
     }
 
     [Fact]
