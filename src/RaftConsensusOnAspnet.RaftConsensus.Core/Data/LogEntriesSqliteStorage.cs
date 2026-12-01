@@ -71,14 +71,23 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         try
         {
 #pragma warning disable S2077
-            using SqliteCommand createSpace = new SqliteCommand(
+            using SqliteCommand moveToNegativeSpace = new SqliteCommand(
                     $"""
                     UPDATE LogEntries
-                    SET Id = Id + 1
+                    SET Id = -(Id + 1)
                     WHERE Id >= {index}
                     """ , connection , transaction  // "ORDER BY" increments larger ID first to prevent ID collision (enforce unique constraint).
                 );
-            createSpace.ExecuteNonQuery();
+            moveToNegativeSpace.ExecuteNonQuery();
+
+            using SqliteCommand moveBackAndCreateSpace = new SqliteCommand(
+                    """
+                    UPDATE LogEntries
+                    SET Id = -Id
+                    WHERE Id < 0;
+                    """ , connection , transaction  // "ORDER BY" increments larger ID first to prevent ID collision (enforce unique constraint).
+                );
+            moveBackAndCreateSpace.ExecuteNonQuery();
 
             using SqliteCommand addEntry = new SqliteCommand(
                     $"""
