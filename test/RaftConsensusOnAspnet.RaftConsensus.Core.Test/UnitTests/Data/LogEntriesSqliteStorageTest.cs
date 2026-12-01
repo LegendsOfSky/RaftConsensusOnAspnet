@@ -35,14 +35,11 @@ public class LogEntriesSqliteStorageTest
             Assert.Throws<ArgumentOutOfRangeException>(() => storage[i]);
     }
 
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(5)]
-    [InlineData(6)]
-    private void LogEntriesSqliteStorageTest_RemoveAtWithInavlidRange_ThrowArgumentOutOfRangeException(int index)
+    [Fact]
+    private void LogEntriesSqliteStorageTest_RemoveExistingData()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries1 =
+        LogEntry[] logEntries =
         [
             new LogEntry() ,
             new LogEntry() ,
@@ -50,9 +47,17 @@ public class LogEntriesSqliteStorageTest
             new LogEntry() ,
             new LogEntry() ,
         ];
-        storage.AddRange(logEntries1);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => storage.RemoveAt(index));
+        storage.AddRange(logEntries);
+        for (int i = 0; i < logEntries.Length; i++)
+        {
+            Assert.Equal(logEntries[i].Key       , storage[i].Key);
+            Assert.Equal(logEntries[i].Operation , storage[i].Operation);
+            Assert.Equal(logEntries[i].Term      , storage[i].Term);
+        }
+
+        storage.RemoveExistingData();
+        Assert.Empty(storage);
     }
 
     [Fact]
@@ -175,31 +180,6 @@ public class LogEntriesSqliteStorageTest
             Assert.Equal(logEntries1[i].Operation , storage[i + 1].Operation);
             Assert.Equal(logEntries1[i].Term      , storage[i + 1].Term);
         }
-    }
-
-    [Fact]
-    private void LogEntriesSqliteStorageTest_RemoveExistingData()
-    {
-        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries =
-        [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-        ];
-
-        storage.AddRange(logEntries);
-        for (int i = 0; i < logEntries.Length; i++)
-        {
-            Assert.Equal(logEntries[i].Key       , storage[i].Key);
-            Assert.Equal(logEntries[i].Operation , storage[i].Operation);
-            Assert.Equal(logEntries[i].Term      , storage[i].Term);
-        }
-
-        storage.RemoveExistingData();
-        Assert.Empty(storage);
     }
     #endregion
 
@@ -359,7 +339,6 @@ public class LogEntriesSqliteStorageTest
         Assert.Equal(-1 , storage.IndexOf(new LogEntry()));
     }
 
-
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -385,7 +364,7 @@ public class LogEntriesSqliteStorageTest
     [Theory]
     [InlineData(-1)]
     [InlineData(int.MaxValue)]
-    private void LogEntriesSqliteStorageTest_InsertToInvalidIndex(int index)
+    private void LogEntriesSqliteStorageTest_InsertWithInvalidIndex(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
         LogEntry entry = new LogEntry();
@@ -398,6 +377,50 @@ public class LogEntriesSqliteStorageTest
         ];
         storage.AddRange(logEntriesFrom);
         Assert.Throws<ArgumentOutOfRangeException>(() => storage.Insert(index , entry));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    private void LogEntriesSqliteStorageTest_RemoveAtWithExistDate_StorageDoesNotConatinRemovedData(int index)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry entry = new LogEntry();
+        List<LogEntry> logEntries =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        logEntries.Insert(index , entry);
+        storage.AddRange(logEntries);
+        Assert.Contains(entry , storage);
+        storage.RemoveAt(index);
+        Assert.DoesNotContain(entry , storage);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(5)]
+    [InlineData(6)]
+    private void LogEntriesSqliteStorageTest_RemoveAtWithInavlidRange_ThrowArgumentOutOfRangeException(int index)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntries1 =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        storage.AddRange(logEntries1);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.RemoveAt(index));
     }
 
     [Fact]
@@ -434,30 +457,6 @@ public class LogEntriesSqliteStorageTest
         storage.AddRange(logEntries);
         Assert.DoesNotContain(entry , storage);
         Assert.False(storage.Remove(entry));
-        Assert.DoesNotContain(entry , storage);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    private void LogEntriesSqliteStorageTest_RemoveAtWithExistDate_StorageDoesNotConatinRemovedData(int index)
-    {
-        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        List<LogEntry> logEntries =
-        [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-        ];
-        logEntries.Insert(index , entry);
-        storage.AddRange(logEntries);
-        Assert.Contains(entry , storage);
-        storage.RemoveAt(index);
         Assert.DoesNotContain(entry , storage);
     }
 }
