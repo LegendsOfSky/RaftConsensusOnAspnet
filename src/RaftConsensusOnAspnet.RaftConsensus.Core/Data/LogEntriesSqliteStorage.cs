@@ -23,16 +23,16 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         set => field = value is null ? null : field;
     }
 
-    private readonly string dbFilePath;
+    private readonly IDbConnectionCreator sqliteConnectionCreator;
     private readonly TraceSource debugTrace;
     private readonly TraceSource standardTrace;
 
 
-    public LogEntriesSqliteStorage(string filePath , Guid nodeId ,
+    public LogEntriesSqliteStorage(IDbConnectionCreator dbConnectionCreatorIn , Guid nodeId ,
                                    IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
-        dbFilePath = filePath;
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        sqliteConnectionCreator = dbConnectionCreatorIn;
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         CreateTableForLogEntries(connection);
 
         /* Setup logging */
@@ -66,19 +66,31 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void Insert(int index , LogEntry entry)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index , Count);
+        ArgumentOutOfRangeException.ThrowIfLessThan(index , 0);
+
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
 #pragma warning disable S2077
-            using SqliteCommand createSpace = new SqliteCommand(
+            using SqliteCommand moveToNegativeSpace = new SqliteCommand(
                     $"""
                     UPDATE LogEntries
-                    SET Id = Id + 1
+                    SET Id = -(Id + 1)
                     WHERE Id >= {index}
                     """ , connection , transaction  // "ORDER BY" increments larger ID first to prevent ID collision (enforce unique constraint).
                 );
-            createSpace.ExecuteNonQuery();
+            moveToNegativeSpace.ExecuteNonQuery();
+
+            using SqliteCommand moveBackAndCreateSpace = new SqliteCommand(
+                    """
+                    UPDATE LogEntries
+                    SET Id = -Id
+                    WHERE Id < 0;
+                    """ , connection , transaction  // "ORDER BY" increments larger ID first to prevent ID collision (enforce unique constraint).
+                );
+            moveBackAndCreateSpace.ExecuteNonQuery();
 
             using SqliteCommand addEntry = new SqliteCommand(
                     $"""
@@ -123,7 +135,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
             return false;
         }
 
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -180,7 +192,10 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void RemoveAt(int index)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        ArgumentOutOfRangeException.ThrowIfLessThan(index , 0);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index , Count);
+
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -208,10 +223,12 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
     /// <remarks> <b>REMARKS:</b> Invalidates <see cref="CachedLogEntries"/>. </remarks>
     public void RemoveRange(int start , int count)
     {
-        if (start >= CachedLogEntries.Count)
-            return;
+        ArgumentOutOfRangeException.ThrowIfLessThan(start , 0);
+        ArgumentOutOfRangeException.ThrowIfLessThan(count , 0);
+        ArgumentOutOfRangeException.ThrowIfEqual(start , Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(start + count , Count);
 
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -271,7 +288,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     private List<LogEntry> ReadFromDatabase()
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         return ReadFromDatabaseUsingConnection(connection);
     }
 

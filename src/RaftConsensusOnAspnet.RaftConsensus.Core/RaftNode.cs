@@ -108,9 +108,9 @@ public class RaftNode
             Directory.CreateDirectory(options.DatabaseDirectory);
         string dbFilePath = Path.Combine(options.DatabaseDirectory , NodeId + ".db");
         persistentLogEntriesStorage = options.CustomLogEntriesPersistentStorage
-            ?? new LogEntriesSqliteStorage(dbFilePath , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
+            ?? new LogEntriesSqliteStorage(new SqliteConnectionCreator(dbFilePath) , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
         persistentMetadataStorage = options.CustomRaftNodeMetadataPersistentStorage
-            ?? new RaftNodeMetadataSqliteStorage(dbFilePath , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
+            ?? new RaftNodeMetadataSqliteStorage(new SqliteConnectionCreator(dbFilePath) , NodeId , traces.StandardTraceListeners , traces.DebugTraceListeners);
         if (options.RemoveExistData)
         {
             persistentLogEntriesStorage.RemoveExistingData();
