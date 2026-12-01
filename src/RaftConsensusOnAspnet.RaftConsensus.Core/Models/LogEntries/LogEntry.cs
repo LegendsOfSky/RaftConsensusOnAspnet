@@ -64,6 +64,7 @@ public record LogEntry
         bool identical = true;
         identical &= Term      == other.Term;
         identical &= Operation == other.Operation;
+        identical &= Key       == other.Key;
         return identical;
     }
 
