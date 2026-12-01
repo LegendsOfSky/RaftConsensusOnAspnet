@@ -192,6 +192,9 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void RemoveAt(int index)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(index , 0);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index , Count);
+
         using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
@@ -220,8 +223,10 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
     /// <remarks> <b>REMARKS:</b> Invalidates <see cref="CachedLogEntries"/>. </remarks>
     public void RemoveRange(int start , int count)
     {
-        if (start >= CachedLogEntries.Count)
-            return;
+        ArgumentOutOfRangeException.ThrowIfLessThan(start , 0);
+        ArgumentOutOfRangeException.ThrowIfLessThan(count , 0);
+        ArgumentOutOfRangeException.ThrowIfEqual(start , Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(start + count , Count);
 
         using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
