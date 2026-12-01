@@ -1,4 +1,5 @@
-﻿using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+﻿using System.Reflection;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.Models.LogEntries;
@@ -79,4 +80,65 @@ public class LogEntryTest
     [Fact]
     private void Constructor_CreateLogEntryWithWhitespaceKeyOnDelete_ThrowsArgumentException()
         => Assert.Throws<ArgumentException>(() => new LogEntry(0 , LogEntryOperation.Delete , "  "));
+
+    [Fact]
+    private void GetLogType_DistintLogTypeForEachObjectType()
+    {
+        List<string> logTypes = [];
+        IEnumerable<Type> subTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.IsSubclassOf(typeof(LogEntry)) && !t.IsAbstract);
+        foreach (Type type in subTypes)
+        {
+            MethodInfo? method = type.GetMethod("GetLogType" , BindingFlags.Public | BindingFlags.Static);
+            Assert.NotNull(method);
+            object? objResult = method.Invoke(null, null);
+            Assert.NotNull(objResult);
+            string logType = Assert.IsType<string>(objResult);
+            logTypes.Add(logType);
+        }
+        Assert.Distinct(logTypes);
+    }
+
+    [Fact]
+    private void GetValue_ThrowNotSuportedException()
+        => Assert.Throws<NotSupportedException>(() => new LogEntry().GetValue());
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithDifferentGuid_True()
+        => Assert.True(
+            new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.None , null)
+               .MemberWiseEqualityCheck(new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.None , null)));
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithDifferentKey_False()
+        => Assert.False(
+            new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "A")
+               .MemberWiseEqualityCheck(new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "B")));
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithDifferentOperation_False()
+        => Assert.False(
+            new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.None , null)
+               .MemberWiseEqualityCheck(new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "A")));
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithDifferentTerm_False()
+        => Assert.False(
+            new LogEntry(Guid.NewGuid() , 0 , LogEntryOperation.None , null)
+               .MemberWiseEqualityCheck(new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null)));
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithDistintGuid_True() => Assert.True(new LogEntry().MemberWiseEqualityCheck(new LogEntry()));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0D)]
+    [InlineData(true)]
+    [InlineData("str")]
+    private void MemberWiseEqualityCheck_WithNonLogEntry_False(object obj) => Assert.False(new LogEntry().MemberWiseEqualityCheck(obj));
+
+    [Fact]
+    private void MemberWiseEqualityCheck_WithNullObject_False() => Assert.False(new LogEntry().MemberWiseEqualityCheck(null));
+
+    [Fact]
+    private void SerializeValue_ReturnNull() => Assert.Null(new LogEntry().SerializeValue());
 }
