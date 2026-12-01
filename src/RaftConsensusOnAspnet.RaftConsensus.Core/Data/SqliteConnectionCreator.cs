@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
+[ExcludeFromCodeCoverage]
 public class SqliteConnectionCreator : IDbConnectionCreator
 {
     private string dbFilePath;
@@ -15,7 +16,6 @@ public class SqliteConnectionCreator : IDbConnectionCreator
     }
 
 
-    [ExcludeFromCodeCoverage]
     public SqliteConnection CreateAndSetupConnection()
     {
         SqliteConnection connection = new SqliteConnection($"Data Source={dbFilePath}");
