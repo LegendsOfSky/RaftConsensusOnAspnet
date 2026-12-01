@@ -4,11 +4,11 @@ using System.Runtime.CompilerServices;
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
-public class LogEntry
+public record LogEntry
 {
-    public int Term { get; internal set; }
-    public string? Key { get; internal set; }
-    public LogEntryOperation Operation { get; internal set; }
+    public int Term { get; protected set; }
+    public string? Key { get; protected set; }
+    public LogEntryOperation Operation { get; protected set; }
 
     public const string LogType = "NonValue";
 
@@ -71,16 +71,6 @@ public class LogEntry
 
     /// <inheritdoc />
     public override string ToString() => $"Term {Term}: None";
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj)
-    {
-        return obj is LogEntry comparingEntry
-            && Guid      == comparingEntry.Guid
-            && Term      == comparingEntry.Term
-            && Key       == comparingEntry.Key
-            && Operation == comparingEntry.Operation;
-    }
 
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Guid);

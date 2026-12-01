@@ -1,6 +1,6 @@
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
-public class Int32LogEntry : LogEntry
+public record Int32LogEntry : LogEntry
 {
     public int? Value { get; init; }
 
@@ -49,17 +49,6 @@ public class Int32LogEntry : LogEntry
     public override string ToString() => Operation == LogEntryOperation.None
         ? base.ToString()
         : $"Term {Term}: <{Key}: {(Value is null ? "Null" : Value)}>";
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj)
-    {
-        return obj is Int32LogEntry comparingEntry
-            && Guid      == comparingEntry.Guid
-            && Term      == comparingEntry.Term
-            && Key       == comparingEntry.Key
-            && Operation == comparingEntry.Operation
-            && Value     == comparingEntry.Value;
-    }
 
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Guid);
