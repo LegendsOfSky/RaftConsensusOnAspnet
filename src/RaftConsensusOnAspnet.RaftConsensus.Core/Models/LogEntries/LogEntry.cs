@@ -68,15 +68,15 @@ public record LogEntry
         return identical;
     }
 
-    public virtual object? GetValue() => throw new NotSupportedException();
-
     public virtual string GetLogType() => LogType;
+
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(Guid);
+
+    public virtual object? GetValue() => throw new NotSupportedException();
 
     public virtual string? SerializeValue() => null;
 
     /// <inheritdoc />
     public override string ToString() => $"Term {Term}: None";
-
-    /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Guid);
 }
