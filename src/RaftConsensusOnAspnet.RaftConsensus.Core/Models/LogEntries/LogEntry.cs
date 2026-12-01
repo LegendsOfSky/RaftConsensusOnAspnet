@@ -71,7 +71,7 @@ public record LogEntry
     public virtual string GetLogType() => LogType;
 
     /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Guid);
+    public override int GetHashCode() => Guid.GetHashCode();
 
     public virtual object? GetValue() => throw new NotSupportedException();
 

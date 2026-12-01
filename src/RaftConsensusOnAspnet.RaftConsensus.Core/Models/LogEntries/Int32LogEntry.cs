@@ -47,7 +47,7 @@ public record Int32LogEntry : LogEntry
                     : new Int32LogEntry(guidIn , term , operation , key , int.Parse(serializedValue));
 
     /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Guid);
+    public override int GetHashCode() => Guid.GetHashCode();
 
     public override string GetLogType()  => LogType;
 
