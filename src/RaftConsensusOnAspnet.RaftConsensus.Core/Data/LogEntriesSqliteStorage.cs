@@ -66,6 +66,9 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void Insert(int index , LogEntry entry)
     {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index , Count);
+        ArgumentOutOfRangeException.ThrowIfLessThan(index , 0);
+
         using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
