@@ -33,10 +33,14 @@ public record LogEntry
 
     public LogEntry(Guid guid , int term , LogEntryOperation operation , string? key)
     {
-        (Guid , Term , Key) = (guid , term , key);
+        ArgumentOutOfRangeException.ThrowIfLessThan(term , 0);
+
+        (Guid , Term) = (guid , term);
         if (operation != LogEntryOperation.None && operation != LogEntryOperation.Delete)
             throw new InvalidOperationException();
-        Operation = operation;
+        if (operation == LogEntryOperation.Delete)
+            ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        (Operation , Key) = (operation , key);
     }
 
 

@@ -14,6 +14,11 @@ public record Int32LogEntry : LogEntry
 
     public Int32LogEntry(int term , LogEntryOperation operation , string key , int? value)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(term , 0);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        if (operation == LogEntryOperation.None)
+            throw new ArgumentOutOfRangeException(nameof(operation));
+
         Term = term;
         Guid = Guid.NewGuid();
         (Operation , Key , Value) = (operation , key , value);
@@ -21,6 +26,11 @@ public record Int32LogEntry : LogEntry
 
     public Int32LogEntry(Guid guid , int term , LogEntryOperation operation , string key , int? value)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(term , 0);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        if (operation == LogEntryOperation.None)
+            throw new ArgumentOutOfRangeException(nameof(operation));
+
         (Guid , Term , Operation) = (guid , term , operation);
         (Key , Value) = (key , value);
     }
