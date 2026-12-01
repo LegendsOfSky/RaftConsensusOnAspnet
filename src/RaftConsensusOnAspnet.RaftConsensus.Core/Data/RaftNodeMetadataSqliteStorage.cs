@@ -28,17 +28,17 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private const string TableName = "RaftNodeState";
 
-    private readonly string dbFilePath;
+    private readonly IDbConnectionCreator sqliteConnectionCreator;
     private readonly TraceSource debugTrace;
     private readonly TraceSource standardTrace;
     private int? _currentTerm;
     private (Guid VoteFor , int TermOfVote)? _voteFor;
 
 
-    public RaftNodeMetadataSqliteStorage(string dbFilePathIn ,  Guid nodeId ,
+    public RaftNodeMetadataSqliteStorage(IDbConnectionCreator dbConnectionCreatorIn ,  Guid nodeId ,
                                          IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
-        dbFilePath = dbFilePathIn;
+        sqliteConnectionCreator = dbConnectionCreatorIn;
         CreateDatabaseSchemaIfNotExist();
 
         /* Setup logging */
@@ -65,7 +65,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private void CreateDatabaseSchemaIfNotExist()
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteCommand createTable = connection.CreateCommand();
         createTable.CommandText = $"""
             CREATE TABLE IF NOT EXISTS {TableName} (
@@ -78,7 +78,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private int ReadCurrentTermFromDb()
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteCommand getCurrentTerm = new SqliteCommand(
                 $"""
                 SELECT Value
@@ -92,7 +92,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private (Guid VoteFor , int TermOfVote) ReadVoteInfoFromDb()
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteCommand getVoteInfo = new SqliteCommand(
                 $"""
                 SELECT Key , Value
@@ -117,7 +117,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private void WriteCurrentTermToDb(int currentTerm)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -157,7 +157,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private void WriteVoteInfoToDb(Guid voteFor , int termOfVote)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {

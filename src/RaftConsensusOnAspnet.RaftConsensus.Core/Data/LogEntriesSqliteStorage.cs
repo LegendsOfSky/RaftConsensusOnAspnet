@@ -23,16 +23,16 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         set => field = value is null ? null : field;
     }
 
-    private readonly string dbFilePath;
+    private readonly IDbConnectionCreator sqliteConnectionCreator;
     private readonly TraceSource debugTrace;
     private readonly TraceSource standardTrace;
 
 
-    public LogEntriesSqliteStorage(string filePath , Guid nodeId ,
+    public LogEntriesSqliteStorage(IDbConnectionCreator dbConnectionCreatorIn , Guid nodeId ,
                                    IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
-        dbFilePath = filePath;
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        sqliteConnectionCreator = dbConnectionCreatorIn;
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         CreateTableForLogEntries(connection);
 
         /* Setup logging */
@@ -66,7 +66,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void Insert(int index , LogEntry entry)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -123,7 +123,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
             return false;
         }
 
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -180,7 +180,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     public void RemoveAt(int index)
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -211,7 +211,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         if (start >= CachedLogEntries.Count)
             return;
 
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
         try
         {
@@ -271,7 +271,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
     private List<LogEntry> ReadFromDatabase()
     {
-        using SqliteConnection connection = DbHelper.CreateNewConnection(dbFilePath);
+        using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         return ReadFromDatabaseUsingConnection(connection);
     }
 
