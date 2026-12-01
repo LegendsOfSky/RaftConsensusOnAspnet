@@ -31,8 +31,8 @@ public record Int32LogEntry : LogEntry
         if (operation == LogEntryOperation.None)
             throw new ArgumentOutOfRangeException(nameof(operation));
 
-        (Guid , Term , Operation) = (guid , term , operation);
-        (Key , Value) = (key , value);
+        (Guid , Term) = (guid , term);
+        (Operation , Key , Value) = (operation , key , value);
     }
 
 
