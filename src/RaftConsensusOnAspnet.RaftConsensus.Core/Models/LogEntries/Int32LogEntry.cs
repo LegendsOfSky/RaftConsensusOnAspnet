@@ -46,13 +46,10 @@ public record Int32LogEntry : LogEntry
                     ? throw new ArgumentNullException(nameof(serializedValue))
                     : new Int32LogEntry(guidIn , term , operation , key , int.Parse(serializedValue));
 
-    /// <inheritdoc />
     public override object? GetValue() => Value;
 
-    /// <inheritdoc />
     public override string GetLogType() => LogType;
 
-    /// <inheritdoc />
     public override string? SerializeValue() => Value?.ToString();
 
     /// <inheritdoc />
