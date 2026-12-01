@@ -4,6 +4,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.Data;
 
+[Collection("SqliteInMemory")]
 public class RaftNodeMetadataSqliteStorageTest
 {
     [Fact]

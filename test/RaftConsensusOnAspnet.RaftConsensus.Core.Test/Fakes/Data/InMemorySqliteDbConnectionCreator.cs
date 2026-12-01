@@ -1,27 +1,31 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using System.Data;
+using Microsoft.Data.Sqlite;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
-
-public class InMemorySqliteDbConnectionCreator : IDbConnectionCreator
+public class InMemorySqliteDbConnectionCreator : IDbConnectionCreator, IDisposable
 {
-    private const string ConnectionString = "Data Source=InMemorySample;Mode=Memory;Cache=Shared";
-
+    private readonly string connectionString;
     private readonly SqliteConnection blockingConnection;
+    private bool disposed;
+
 
     public InMemorySqliteDbConnectionCreator()
     {
-        blockingConnection = new SqliteConnection(ConnectionString);
+        // Unique name → completely isolated in-memory database
+        connectionString = $"Data Source=InMemory_{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=false";
+
+        blockingConnection = new SqliteConnection(connectionString);
         blockingConnection.Open();
     }
 
 
     public SqliteConnection CreateAndSetupConnection()
     {
-        SqliteConnection connection = new SqliteConnection(ConnectionString);
+        var connection = new SqliteConnection(connectionString);
         connection.Open();
-        using SqliteCommand pragma = connection.CreateCommand();
+
+        using var pragma = connection.CreateCommand();
         pragma.CommandText = """
             PRAGMA foreign_keys = ON;
             PRAGMA journal_mode = WAL;
@@ -29,12 +33,19 @@ public class InMemorySqliteDbConnectionCreator : IDbConnectionCreator
             PRAGMA busy_timeout = 50;
             """;
         pragma.ExecuteNonQuery();
+
         return connection;
     }
 
-
-    ~InMemorySqliteDbConnectionCreator()
+    public void Dispose()
     {
-        blockingConnection.Close();
+        if (disposed) return;
+        disposed = true;
+
+        if (blockingConnection.State != ConnectionState.Closed)
+            blockingConnection.Close();
+
+        blockingConnection.Dispose();
+        SqliteConnection.ClearAllPools();
     }
 }
