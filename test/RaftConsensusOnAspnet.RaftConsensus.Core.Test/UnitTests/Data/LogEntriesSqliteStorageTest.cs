@@ -35,6 +35,26 @@ public class LogEntriesSqliteStorageTest
             Assert.Throws<ArgumentOutOfRangeException>(() => storage[i]);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(5)]
+    [InlineData(6)]
+    private void LogEntriesSqliteStorageTest_RemoveAtWithInavlidRange_ThrowArgumentOutOfRangeException(int index)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntries1 =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        storage.AddRange(logEntries1);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.RemoveAt(index));
+    }
+
     [Fact]
     private void LogEntriesSqliteStorageTest_RemoveRange()
     {
@@ -93,6 +113,27 @@ public class LogEntriesSqliteStorageTest
             Assert.Equal(logEntries1[i].Operation , storage[i].Operation);
             Assert.Equal(logEntries1[i].Term      , storage[i].Term);
         }
+    }
+
+    [Theory]
+    [InlineData(-1 , 0)]
+    [InlineData(0 , -1)]
+    [InlineData(5 , 0)]
+    [InlineData(0 , 6)]
+    private void LogEntriesSqliteStorageTest_RemoveRangeWithInavlidRange_ThrowArgumentOutOfRangeException(int start , int count)
+    {
+        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        LogEntry[] logEntries1 =
+        [
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+            new LogEntry() ,
+        ];
+        storage.AddRange(logEntries1);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => storage.RemoveRange(start , count));
     }
 
     [Fact]
