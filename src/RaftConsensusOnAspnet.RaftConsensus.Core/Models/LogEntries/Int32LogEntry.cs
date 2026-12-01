@@ -46,9 +46,12 @@ public record Int32LogEntry : LogEntry
                     ? throw new ArgumentNullException(nameof(serializedValue))
                     : new Int32LogEntry(guidIn , term , operation , key , int.Parse(serializedValue));
 
-    public override object? GetValue() => Value;
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(Guid);
 
-    public override string GetLogType() => LogType;
+    public override string GetLogType()  => LogType;
+
+    public override object? GetValue() => Value;
 
     public override string? SerializeValue() => Value?.ToString();
 
@@ -56,7 +59,4 @@ public record Int32LogEntry : LogEntry
     public override string ToString() => Operation == LogEntryOperation.None
         ? base.ToString()
         : $"Term {Term}: <{Key}: {(Value is null ? "Null" : Value)}>";
-
-    /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Guid);
 }
