@@ -60,7 +60,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
         debugTrace.TraceEvent(TraceEventType.Information , 0 , TraceMessage);
 
         CurrentTerm = 0;
-        VoteInfo = (Guid.Empty , 0);
+        VoteInfo = (Guid.Empty , -1);
     }
 
     private void CreateDatabaseSchemaIfNotExist()
