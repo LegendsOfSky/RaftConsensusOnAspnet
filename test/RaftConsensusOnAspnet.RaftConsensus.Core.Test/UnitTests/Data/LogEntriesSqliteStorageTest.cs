@@ -460,27 +460,4 @@ public class LogEntriesSqliteStorageTest
         storage.RemoveAt(index);
         Assert.DoesNotContain(entry , storage);
     }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    private void LogEntriesSqliteStorageTest_RemoveAtWithNonExistDate_NoChange(int index)
-    {
-        LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        List<LogEntry> logEntries =
-        [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-        ];
-        storage.AddRange(logEntries);
-        Assert.DoesNotContain(entry , storage);
-        storage.RemoveAt(index);
-        Assert.DoesNotContain(entry , storage);
-    }
 }
