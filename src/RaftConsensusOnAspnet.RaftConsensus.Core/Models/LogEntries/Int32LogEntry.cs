@@ -22,6 +22,8 @@ public record Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegistrable
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         if (operation == LogEntryOperation.None)
             throw new ArgumentOutOfRangeException(nameof(operation));
+        if (operation == LogEntryOperation.Put)
+            ArgumentNullException.ThrowIfNull(value);
 
         (Guid , Term) = (guid , term);
         (Operation , Key , Value) = (operation , key , value);
