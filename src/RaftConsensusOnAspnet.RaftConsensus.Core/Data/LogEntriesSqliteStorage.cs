@@ -322,7 +322,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
             string            logType         = reader.GetString(4);
             string?           key             = reader.IsDBNull(5) ? null : reader.GetFieldValue<string?>(5);
             string?           serializedValue = reader.IsDBNull(6) ? null : reader.GetString(6);
-            entries.Add(LogEntryParser.Parse(logType , guid , term , operation , key , serializedValue));
+            entries.Add(LogEntryManager.Parse(logType , guid , term , operation , key , serializedValue));
         }
         CachedLogEntries = entries;
         return entries;

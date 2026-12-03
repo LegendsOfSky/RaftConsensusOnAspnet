@@ -37,8 +37,14 @@ public class AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
     }
 
 
+    public static AnnotationLogEntry Create(Guid guidIn , int term , LogEntryOperation operation , string? key , object? value)
+        => new AnnotationLogEntry(guidIn , term , operation , key);
+
     /// <inheritdoc />
     public static string GetLogType() => "Annotation";
+
+    /// <inheritdoc />
+    public static ObjectInitializeDelegateHandler GetInitializer() => Create;
 
     /// <inheritdoc />
     public static LogEntryParserDelegateHandler GetParser() => Parse;
@@ -46,6 +52,9 @@ public class AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
     public static AnnotationLogEntry Parse(
         Guid guidIn , int term , LogEntryOperation operation , string? key , string? serializedValue)
         => new AnnotationLogEntry(guidIn , term , operation , key);
+
+    /// <inheritdoc />
+    public static Type? GetValueType() => null;
 
     /// <inheritdoc />
     public override bool Equals(object? obj)

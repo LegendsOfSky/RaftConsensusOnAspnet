@@ -7,6 +7,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Services;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core;
@@ -252,7 +253,7 @@ public class RaftNode
         }
 
         Task waitForNewEntriesCommitedSignal = commitNewEntryTcs.Task;
-        ILogEntry entry = new Int32LogEntry(CurrentTerm , operation , key , (int?)value);
+        ILogEntry entry = LogEntryManager.CreateLogEntry(Guid.NewGuid() , CurrentTerm , operation , key , value);
         persistentLogEntriesStorage.Add(entry);
         int thisLogIndex = persistentLogEntriesStorage.Index().First(kvp => kvp.Item.Equals(entry)).Index;
         while (true)
