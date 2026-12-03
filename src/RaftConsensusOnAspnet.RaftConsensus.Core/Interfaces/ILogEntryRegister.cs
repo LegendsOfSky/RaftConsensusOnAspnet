@@ -5,7 +5,7 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 public delegate ILogEntry LogEntryParserDelegateHandler(Guid guidIn , int term , LogEntryOperation operation , string? key , string? serializedValue);
 
-public interface ILogEntryParserRegister : ILogEntry
+public interface ILogEntryParserRegistrable
 {
     /// <returns> what type of log entry can be created from the implemented class. </returns>
     public abstract static string GetLogType();

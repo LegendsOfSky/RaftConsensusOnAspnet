@@ -3,7 +3,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
-public class Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegister
+public class Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegistrable
 {
     public Guid Guid { get; }
     public string? Key { get; }

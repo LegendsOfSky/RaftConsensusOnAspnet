@@ -5,7 +5,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
-public class AnnotationLogEntry : ILogEntry , ILogEntryParserRegister
+public class AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
 {
     public Guid Guid { get; }
     public string? LogType => GetLogType();

@@ -12,16 +12,16 @@ public static class LogEntryParser
     static LogEntryParser()
     {
         IEnumerable<Type> subTypes = Assembly.GetExecutingAssembly().GetTypes()
-           .Where(t => typeof(ILogEntryParserRegister).IsAssignableFrom(t) && t is { IsAbstract: false , IsInterface: false });
+           .Where(t => typeof(ILogEntryParserRegistrable).IsAssignableFrom(t) && t is { IsAbstract: false , IsInterface: false });
         foreach (Type type in subTypes)
         {
             MethodInfo? getLogTypeMethod = type.GetMethod("GetLogType" , BindingFlags.Static | BindingFlags.Public);
             string logType = getLogTypeMethod?.Invoke(null, null) as string
-                    ?? throw new MissingMethodException(type.FullName , nameof(ILogEntryParserRegister.GetLogType));
+                    ?? throw new MissingMethodException(type.FullName , nameof(ILogEntryParserRegistrable.GetLogType));
 
             MethodInfo? getParserMethod = type.GetMethod("GetParser" , BindingFlags.Static | BindingFlags.Public);
             LogEntryParserDelegateHandler parserFunction = getParserMethod?.Invoke(null, null) as LogEntryParserDelegateHandler
-                    ?? throw new MissingMethodException(type.FullName , nameof(ILogEntryParserRegister.GetParser));
+                    ?? throw new MissingMethodException(type.FullName , nameof(ILogEntryParserRegistrable.GetParser));
 
             s_parsers.Add(logType , parserFunction);
         }
