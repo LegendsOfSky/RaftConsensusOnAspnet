@@ -1,8 +1,9 @@
 ﻿using System.Reflection;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
-namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+namespace RaftConsensusOnAspnet.RaftConsensus.Core.Services;
 
 public static class LogEntryParser
 {
