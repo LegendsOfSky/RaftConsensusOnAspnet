@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 
@@ -69,6 +70,7 @@ public record Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegistrable
     public string? SerializeValue() => Value?.ToString();
 
     /// <inheritdoc />
+    [ExcludeFromCodeCoverage]
     public override string ToString()
         => Operation switch
            {
