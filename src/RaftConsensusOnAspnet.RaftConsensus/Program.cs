@@ -1,9 +1,9 @@
-using RaftConsensusOnAspnet.RaftConsensus.Core;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using System.CommandLine;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
+using RaftConsensusOnAspnet.RaftConsensus.Core;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Traces;
 using RaftConsensusOnAspnet.RaftConsensus.Models.Config.Clusters;
 using RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
@@ -177,7 +177,7 @@ public class Program
                     app.MapPatch(
                             "/api/node/entries" ,
                             object (Guid requestId , Guid requesterId , int requesterTerm ,
-                                    int previousLogIndex , int previousLogTerm , int leaderCommit , IReadOnlyList<LogEntry> entries)
+                                    int previousLogIndex , int previousLogTerm , int leaderCommit , IReadOnlyList<ILogEntry> entries)
                                 => !s_ClusterInfo.Nodes.Exists(node => node.NodeId == requesterId)
                                     ? Results.Unauthorized()
                                     : s_RaftNode.HandleAppendEntries(

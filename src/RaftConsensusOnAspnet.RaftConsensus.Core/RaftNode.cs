@@ -21,7 +21,7 @@ public class RaftNode
     }
     public bool IsRunning => raftState.started;
     public Guid? LeaderId { get; private set; }
-    public IReadOnlyList<LogEntry> LogEntries => persistentLogEntriesStorage;
+    public IReadOnlyList<ILogEntry> LogEntries => persistentLogEntriesStorage;
     public Guid NodeId { get; }
     /// <summary> Debug purpose, messing this up has no any effect on Raft behavior. (except printing incorrect node indicators on logs) </summary>
     public Dictionary<Guid , int> NodeIdToDebugPos
@@ -42,7 +42,7 @@ public class RaftNode
     ///                                                          IReadOnlyList&lt;LogEntry&gt; logEntries , IReadOnlyDictionary&lt;Guid , int&gt; nextIndexes);
     ///     </code>
     /// </remarks>
-    public Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? SendAppendEntriesRequestsToOtherNodes
+    public Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>? SendAppendEntriesRequestsToOtherNodes
     {
         get;
         set
@@ -163,7 +163,7 @@ public class RaftNode
         standardTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
         debugTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
         if (persistentLogEntriesStorage.Count == 0)
-            persistentLogEntriesStorage.Add(new LogEntry { Term = 0 });
+            persistentLogEntriesStorage.Add(new AnnotationLogEntry { Term = 0 });
         Role = NodeRole.Follower;
         while (!raftState.stopSignalTcs.Task.IsCompleted)
             switch (Role)
@@ -191,8 +191,15 @@ public class RaftNode
                 switch (persistentLogEntriesStorage[i].Operation)
                 {
                     case LogEntryOperation.Put:
-                        debugTrace.TraceInformation($"{loggingPrefix}: Value founded ({key}: {persistentLogEntriesStorage[i].GetValue()}).");
-                        return (true , false , persistentLogEntriesStorage[i].GetValue());
+                        ILogEntry log = persistentLogEntriesStorage[i];
+                        object? value = log switch
+                        {
+                            ILogEntryValue valueLog => valueLog.GetValue() ,
+                            ILogEntryRef refLog     => refLog.GetValue() ,
+                            _                       => null ,
+                        };
+                        debugTrace.TraceInformation($"{loggingPrefix}: Value founded ({key}: {value}).");
+                        return (true , false , value);
                     case LogEntryOperation.Delete:
                         debugTrace.TraceInformation($"{loggingPrefix}: This value (key = {key}) has been deleted.");
                         return (true , true , null);
@@ -245,7 +252,7 @@ public class RaftNode
         }
 
         Task waitForNewEntriesCommitedSignal = commitNewEntryTcs.Task;
-        LogEntry entry = new Int32LogEntry(CurrentTerm , operation , key , (int?)value);
+        ILogEntry entry = new Int32LogEntry(CurrentTerm , operation , key , (int?)value);
         persistentLogEntriesStorage.Add(entry);
         int thisLogIndex = persistentLogEntriesStorage.Index().First(kvp => kvp.Item.Equals(entry)).Index;
         while (true)
@@ -482,6 +489,7 @@ public class RaftNode
 
             case NodeRole.Leader:
                 if (args.RequesterTerm == CurrentTerm)
+                    // ReSharper disable once StringLiteralTypo
                     debugTrace.TraceInformation($"{loggingPrefix}: TODO (Split leader) finish this state (Code navigation key: lm2leockDs3uGiHJ).");
                 else  // args.RequesterTerm > CurrentTerm
                 {
@@ -792,8 +800,8 @@ public class RaftNode
                 SendAppendEntriesRequestsToOtherNodes.GetInvocationList() ,
                 appendFunctionDelegate =>
                 {
-                    Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task> appendFunction
-                        = (Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>)appendFunctionDelegate;
+                    Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task> appendFunction
+                        = (Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>)appendFunctionDelegate;
                     appendFunction.Invoke(requestId , NodeId , commitIndex , persistentLogEntriesStorage , nextIndexes);
                 }
             );

@@ -578,7 +578,7 @@ public class RaftNodeTest_Base : RaftNodeTest
                 PreviousLogIndex = 0 ,
                 PreviousLogTerm = 0 ,
                 LeaderCommit = 0 ,
-                Entries = [new LogEntry()] ,
+                Entries = [new AnnotationLogEntry()] ,
             });
             Assert.True(reply.AppendSuccess , "Expect node to append test entries successful, but failed.");
             node.SetElectionTimeoutInterval(ElectionTimeoutInterval);
@@ -863,7 +863,7 @@ public class RaftNodeTest_Base : RaftNodeTest
                 PreviousLogIndex = 0 ,
                 PreviousLogTerm = 0 ,
                 LeaderCommit = 0 ,
-                Entries = [new LogEntry()] ,
+                Entries = [new AnnotationLogEntry()] ,
             });
             Assert.True(reply.AppendSuccess , "Expect node to append test entries successful, but failed.");
             node.SetElectionTimeoutInterval(ElectionTimeoutInterval);

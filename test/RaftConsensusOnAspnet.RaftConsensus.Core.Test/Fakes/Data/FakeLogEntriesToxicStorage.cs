@@ -8,7 +8,7 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 
 public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersistentStorage
 {
-    public LogEntry this[int index]
+    public ILogEntry this[int index]
     {
         get
         {
@@ -37,7 +37,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     public bool IsReadOnly => false;
     public bool RemovedExistingData => FirstDataClearInfo == (0 , true);
 
-    private readonly List<LogEntry> logEntries;
+    private readonly List<ILogEntry> logEntries;
     private (int NonDataClearMethodCallsBefore , bool DataCleared) FirstDataClearInfo;
 
 
@@ -62,15 +62,15 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
 
     #region Interface Implementations
     /// <inheritdoc/>
-    public void Add(LogEntry item) => AddRange([item]);
+    public void Add(ILogEntry item) => AddRange([item]);
 
-    public void AddRange(IReadOnlyList<LogEntry> newEntries) => TryOverrideEntriesStartFromAndEraseFutureEntries(newEntries , logEntries.Count);
+    public void AddRange(IReadOnlyList<ILogEntry> newEntries) => TryOverrideEntriesStartFromAndEraseFutureEntries(newEntries , logEntries.Count);
 
     /// <inheritdoc/>
     public void Clear() => TryOverrideEntriesStartFromAndEraseFutureEntries([] , 0);
 
     /// <inheritdoc/>
-    public bool Contains(LogEntry item)
+    public bool Contains(ILogEntry item)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -81,7 +81,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
 
     /// <inheritdoc/>
-    public void CopyTo(LogEntry[] array , int arrayIndex)
+    public void CopyTo(ILogEntry[] array , int arrayIndex)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -92,7 +92,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
 
     /// <inheritdoc/>
-    public IEnumerator<LogEntry> GetEnumerator()
+    public IEnumerator<ILogEntry> GetEnumerator()
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -114,7 +114,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
 
     /// <inheritdoc/>
-    public int IndexOf(LogEntry item)
+    public int IndexOf(ILogEntry item)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -129,7 +129,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
 
     /// <inheritdoc/>
-    public void Insert(int index , LogEntry item)
+    public void Insert(int index , ILogEntry item)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -140,7 +140,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
         logEntries.Insert(index , item);
     }
 
-    public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<LogEntry> entriesToAppend , int startIndex)
+    public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<ILogEntry> entriesToAppend , int startIndex)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;
@@ -159,7 +159,7 @@ public class FakeLogEntriesToxicStorage : ToxicStorageBase , ILogEntriesPersiste
     }
 
     /// <inheritdoc/>
-    public bool Remove(LogEntry item)
+    public bool Remove(ILogEntry item)
     {
         if (!FirstDataClearInfo.DataCleared)
             FirstDataClearInfo.NonDataClearMethodCallsBefore++;

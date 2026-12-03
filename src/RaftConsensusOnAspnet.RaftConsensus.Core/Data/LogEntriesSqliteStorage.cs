@@ -10,14 +10,14 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
 public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 {
-    public LogEntry this[int index]
+    public ILogEntry this[int index]
     {
         get => CachedLogEntries[index];
         set => throw new NotSupportedException();
     }
     public bool IsReadOnly => false;
     public int Count => CachedLogEntries.Count;
-    [NotNull] private IReadOnlyList<LogEntry>? CachedLogEntries
+    [NotNull] private IReadOnlyList<ILogEntry>? CachedLogEntries
     {
         get => field ??= ReadFromDatabase();
         set => field = value is null ? null : field;
@@ -48,23 +48,23 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 
 
     #region Interface implementations
-    public void Add(LogEntry entry) => AddRange([entry]);
+    public void Add(ILogEntry entry) => AddRange([entry]);
 
-    public void AddRange(IReadOnlyList<LogEntry> newEntries) => TryOverrideEntriesStartFromAndEraseFutureEntries(newEntries , Count);
+    public void AddRange(IReadOnlyList<ILogEntry> newEntries) => TryOverrideEntriesStartFromAndEraseFutureEntries(newEntries , Count);
 
     public void Clear() => WriteToDatabase([]);
 
-    public bool Contains(LogEntry item) => CachedLogEntries.Contains(item);
+    public bool Contains(ILogEntry item) => CachedLogEntries.Contains(item);
 
-    public void CopyTo(LogEntry[] array , int arrayIndex) => new List<LogEntry>(CachedLogEntries).CopyTo(array , arrayIndex);
+    public void CopyTo(ILogEntry[] array , int arrayIndex) => new List<ILogEntry>(CachedLogEntries).CopyTo(array , arrayIndex);
 
-    public IEnumerator<LogEntry> GetEnumerator() => CachedLogEntries.GetEnumerator();
+    public IEnumerator<ILogEntry> GetEnumerator() => CachedLogEntries.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public int IndexOf(LogEntry item) => new List<LogEntry>(CachedLogEntries).IndexOf(item);
+    public int IndexOf(ILogEntry item) => new List<ILogEntry>(CachedLogEntries).IndexOf(item);
 
-    public void Insert(int index , LogEntry entry)
+    public void Insert(int index , ILogEntry entry)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index , Count);
         ArgumentOutOfRangeException.ThrowIfLessThan(index , 0);
@@ -99,13 +99,19 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
                             {index} , $guid , $term , $operation , $logType , $key , $value
                         );
                     """ , connection , transaction
-                );
+                    );
+            string? serializedValue = entry switch
+            {
+                ILogEntryRef refEntry     => refEntry.SerializeValue() ,
+                ILogEntryValue valueEntry => valueEntry.SerializeValue() ,
+                _                         => null ,
+            };
             addEntry.Parameters.AddWithValue("$guid"      , entry.Guid.ToString());
             addEntry.Parameters.AddWithValue("$term"      , entry.Term           );
-            addEntry.Parameters.AddWithValue("$operation" , (int)entry.Operation);
-            addEntry.Parameters.AddWithValue("$logType"   , entry.GetLogType()   );
-            addEntry.Parameters.AddWithValue("$key"       , entry.Key              ?? (object)DBNull.Value);
-            addEntry.Parameters.AddWithValue("$value"     , entry.SerializeValue() ?? (object)DBNull.Value);
+            addEntry.Parameters.AddWithValue("$operation" , (int)entry.Operation );
+            addEntry.Parameters.AddWithValue("$logType"   , entry.LogType        );
+            addEntry.Parameters.AddWithValue("$key"       , entry.Key       ?? (object)DBNull.Value);
+            addEntry.Parameters.AddWithValue("$value"     , serializedValue ?? (object)DBNull.Value);
             addEntry.ExecuteNonQuery();
 #pragma warning restore S2077
 
@@ -127,7 +133,7 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
     ///         <item> Invalidates <see cref="CachedLogEntries"/>. </item>
     ///     </list>
     /// </remarks>
-    public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<LogEntry> entriesToAppend , int startIndex)
+    public bool TryOverrideEntriesStartFromAndEraseFutureEntries(IReadOnlyList<ILogEntry> entriesToAppend , int startIndex)
     {
         if (Count < startIndex)
         {
@@ -157,15 +163,22 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
             SqliteParameter varKey       = addEntry.Parameters.Add("$key"       , SqliteType.Text   );
             SqliteParameter varValue     = addEntry.Parameters.Add("$value"     , SqliteType.Text   );
             int index = startIndex;
-            foreach (LogEntry entry in entriesToAppend)
+            foreach (ILogEntry entry in entriesToAppend)
             {
+                string? serializedValue = entry switch
+                {
+                   ILogEntryRef refEntry     => refEntry.SerializeValue() ,
+                   ILogEntryValue valueEntry => valueEntry.SerializeValue() ,
+                   _                         => null ,
+                };
+
                 varId       .Value = index++;
                 varGuid     .Value = entry.Guid.ToString();
                 varTerm     .Value = entry.Term;
                 varOperation.Value = (int)entry.Operation;
-                varLogType  .Value = entry.GetLogType();
-                varKey      .Value = entry.Key              ?? (object)DBNull.Value;
-                varValue    .Value = entry.SerializeValue() ?? (object)DBNull.Value;
+                varLogType  .Value = entry.LogType;
+                varKey      .Value = entry.Key       ?? (object)DBNull.Value;
+                varValue    .Value = serializedValue ?? (object)DBNull.Value;
                 addEntry.ExecuteNonQuery();
             }
 
@@ -181,9 +194,9 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         return true;
     }
 
-    public bool Remove(LogEntry item)
+    public bool Remove(ILogEntry item)
     {
-        int index = new List<LogEntry>(CachedLogEntries).IndexOf(item);
+        int index = new List<ILogEntry>(CachedLogEntries).IndexOf(item);
         if (index == -1)
             return false;
         RemoveAt(index);
@@ -286,15 +299,15 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
 #pragma warning restore S2077
     }
 
-    private List<LogEntry> ReadFromDatabase()
+    private List<ILogEntry> ReadFromDatabase()
     {
         using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         return ReadFromDatabaseUsingConnection(connection);
     }
 
-    private List<LogEntry> ReadFromDatabaseUsingConnection(SqliteConnection connection , SqliteTransaction? transaction = null)
+    private List<ILogEntry> ReadFromDatabaseUsingConnection(SqliteConnection connection , SqliteTransaction? transaction = null)
     {
-        List<LogEntry> entries = [];
+        List<ILogEntry> entries = [];
         using SqliteCommand readLogEntries = connection.CreateCommand();
         readLogEntries.CommandText = "SELECT Id , Guid , Term , Operation , LogType , Key , Value FROM LogEntries ORDER BY Id;";
         if (transaction is not null)
@@ -308,12 +321,12 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
             string            logType         = reader.GetString(4);
             string?           key             = reader.IsDBNull(5) ? null : reader.GetFieldValue<string?>(5);
             string?           serializedValue = reader.IsDBNull(6) ? null : reader.GetString(6);
-            entries.Add(LogEntry.Parse(guid , term , operation , logType , key , serializedValue));
+            entries.Add(LogEntryParser.Parse(logType , guid , term , operation , key , serializedValue));
         }
         CachedLogEntries = entries;
         return entries;
     }
 
     /// <summary> Overwrites the entire database by new entries. </summary>
-    private void WriteToDatabase(IReadOnlyList<LogEntry> entriesToSerialize) => TryOverrideEntriesStartFromAndEraseFutureEntries(entriesToSerialize , 0);
+    private void WriteToDatabase(IReadOnlyList<ILogEntry> entriesToSerialize) => TryOverrideEntriesStartFromAndEraseFutureEntries(entriesToSerialize , 0);
 }
