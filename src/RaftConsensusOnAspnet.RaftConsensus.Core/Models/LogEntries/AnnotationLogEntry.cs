@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using System.Runtime.CompilerServices;
+﻿using System.Diagnostics.CodeAnalysis;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 
@@ -41,9 +40,11 @@ public record AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
     public static string GetLogType() => "Annotation";
 
     /// <inheritdoc />
+    [ExcludeFromCodeCoverage]
     public static ObjectInitializeDelegateHandler GetInitializer() => Create;
 
     /// <inheritdoc />
+    [ExcludeFromCodeCoverage]
     public static LogEntryParserDelegateHandler GetParser() => Parse;
 
     public static AnnotationLogEntry Parse(
@@ -69,6 +70,7 @@ public record AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
     }
 
     /// <inheritdoc />
+    [ExcludeFromCodeCoverage]
     public override string ToString()
         // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         => Operation switch

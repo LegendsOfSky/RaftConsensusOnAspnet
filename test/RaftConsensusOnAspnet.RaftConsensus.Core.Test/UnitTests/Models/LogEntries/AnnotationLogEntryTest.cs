@@ -83,6 +83,48 @@ public class AnnotationLogEntryTest
         => Assert.Throws<ArgumentException>(() => new AnnotationLogEntry(0 , LogEntryOperation.Delete , "  "));
 
     [Fact]
+    private void Create_CreateLogEntriesWithDeleteOperation_EachLogEntryIsDistinctToOthers()
+    {
+        const int NumberOfCreation = 100;
+
+        ILogEntry[] entries = new ILogEntry[NumberOfCreation];
+        for (int i = 0; i < NumberOfCreation; i++)
+            entries[i] = AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "test" , null);
+        Assert.Distinct(entries);
+    }
+
+    [Fact]
+    private void Create_CreateLogEntriesWithNoneOperation_EachLogEntryIsDistinctToOthers()
+    {
+        const int NumberOfCreation = 100;
+
+        ILogEntry[] entries = new ILogEntry[NumberOfCreation];
+        for (int i = 0; i < NumberOfCreation; i++)
+            entries[i] = AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.None , null , null);
+        Assert.Distinct(entries);
+    }
+
+    [Fact]
+    private void Create_CreateLogEntryWithEmptySpaceKeyOnDelete_ThrowsArgumentException()
+        => Assert.Throws<ArgumentException>(() => AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "" , null));
+
+    [Fact]
+    private void Create_CreateLogEntryWithNegativeTerm_ThrowsArgumentOutOfRangeException()
+        => Assert.Throws<ArgumentOutOfRangeException>(() => AnnotationLogEntry.Create(Guid.NewGuid() , -1 , LogEntryOperation.None , null , null));
+
+    [Fact]
+    private void Create_CreateLogEntryWithNullKeyOnDelete_ThrowsArgumentNullException()
+        => Assert.Throws<ArgumentNullException>(() => AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.Delete , null , null));
+
+    [Fact]
+    private void Create_CreateLogEntryWithPutOperation_ThrowInvalidOperationException()
+        => Assert.Throws<InvalidOperationException>(() => AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.Put , "test" , "1"));
+
+    [Fact]
+    private void Create_CreateLogEntryWithWhitespaceKeyOnDelete_ThrowsArgumentException()
+        => Assert.Throws<ArgumentException>(() => AnnotationLogEntry.Create(Guid.NewGuid() , 0 , LogEntryOperation.Delete , "  " , null));
+
+    [Fact]
     private void GetLogType_DistinctLogTypeForEachObjectType()
     {
         List<string> logTypes = [];
