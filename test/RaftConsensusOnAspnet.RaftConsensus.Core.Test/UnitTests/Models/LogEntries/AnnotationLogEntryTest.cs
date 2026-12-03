@@ -8,7 +8,7 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests.Models.LogEntr
 public class AnnotationLogEntryTest
 {
     [Fact]
-    private void Constructor_CreateLogEntries_EachLogEntryIsDistintToOthers()
+    private void Constructor_CreateLogEntries_EachLogEntryIsDistinctToOthers()
     {
         const int NumberOfCreation = 100;
 
@@ -19,7 +19,7 @@ public class AnnotationLogEntryTest
     }
 
     [Fact]
-    private void Constructor_CreateLogEntriesWithDeleteOperation_EachLogEntryIsDistintToOthers()
+    private void Constructor_CreateLogEntriesWithDeleteOperation_EachLogEntryIsDistinctToOthers()
     {
         const int NumberOfCreation = 100;
 
@@ -37,7 +37,7 @@ public class AnnotationLogEntryTest
     }
 
     [Fact]
-    private void Constructor_CreateLogEntriesWithNoneOperation_EachLogEntryIsDistintToOthers()
+    private void Constructor_CreateLogEntriesWithNoneOperation_EachLogEntryIsDistinctToOthers()
     {
         const int NumberOfCreation = 100;
 
@@ -83,7 +83,7 @@ public class AnnotationLogEntryTest
         => Assert.Throws<ArgumentException>(() => new AnnotationLogEntry(0 , LogEntryOperation.Delete , "  "));
 
     [Fact]
-    private void GetLogType_DistintLogTypeForEachObjectType()
+    private void GetLogType_DistinctLogTypeForEachObjectType()
     {
         List<string> logTypes = [];
         IEnumerable<Type> subTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.IsSubclassOf(typeof(AnnotationLogEntry)) && !t.IsAbstract);
@@ -124,7 +124,7 @@ public class AnnotationLogEntryTest
                .MemberWiseEqualityCheck(new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null)));
 
     [Fact]
-    private void MemberWiseEqualityCheck_WithDistintGuid_True() => Assert.True(new AnnotationLogEntry().MemberWiseEqualityCheck(new AnnotationLogEntry()));
+    private void MemberWiseEqualityCheck_WithDistinctGuid_True() => Assert.True(new AnnotationLogEntry().MemberWiseEqualityCheck(new AnnotationLogEntry()));
 
     [Theory]
     [InlineData(0)]
