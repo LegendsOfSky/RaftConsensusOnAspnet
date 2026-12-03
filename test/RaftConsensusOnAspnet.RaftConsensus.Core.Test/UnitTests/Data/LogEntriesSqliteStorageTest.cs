@@ -1,4 +1,5 @@
 ﻿using RaftConsensusOnAspnet.RaftConsensus.Core.Data;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
 
@@ -12,13 +13,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_IndexGetterAndPropertyCountWithAddRangeAndClear()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries =
+        AnnotationLogEntry[] logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
 
         storage.AddRange(logEntries);
@@ -39,13 +40,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveExistingData()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries =
+        AnnotationLogEntry[] logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
 
         storage.AddRange(logEntries);
@@ -64,13 +65,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveRange()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries1 =
+        AnnotationLogEntry[] logEntries1 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
 
         storage.AddRange(logEntries1);
@@ -84,13 +85,13 @@ public class LogEntriesSqliteStorageTest
         for (int i = 3; i < logEntries1.Length; i++)
             Assert.Throws<ArgumentOutOfRangeException>(() => storage[i]);
 
-        LogEntry[] logEntries2 =
+        AnnotationLogEntry[] logEntries2 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.TryOverrideEntriesStartFromAndEraseFutureEntries(logEntries2 , 1);
         Assert.Equal(logEntries1[0].Key       , storage[0].Key);
@@ -103,13 +104,13 @@ public class LogEntriesSqliteStorageTest
             Assert.Equal(logEntries1[i].Term      , storage[i + 1].Term);
         }
 
-        LogEntry[] logEntries3 =
+        AnnotationLogEntry[] logEntries3 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.TryOverrideEntriesStartFromAndEraseFutureEntries(logEntries3 , 0);
         for (int i = 0; i < logEntries1.Length; i++)
@@ -128,13 +129,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveRangeWithInavlidRange_ThrowArgumentOutOfRangeException(int start , int count)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries1 =
+        AnnotationLogEntry[] logEntries1 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntries1);
 
@@ -145,13 +146,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_TryOverrideEntriesStartFromAndEraseFutureEntries()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries1 =
+        AnnotationLogEntry[] logEntries1 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
 
         storage.TryOverrideEntriesStartFromAndEraseFutureEntries(logEntries1 , 0);
@@ -162,13 +163,13 @@ public class LogEntriesSqliteStorageTest
             Assert.Equal(logEntries1[i].Term      , storage[i].Term);
         }
 
-        LogEntry[] logEntries2 =
+        AnnotationLogEntry[] logEntries2 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.TryOverrideEntriesStartFromAndEraseFutureEntries(logEntries2 , 1);
         Assert.Equal(logEntries1[0].Key       , storage[0].Key);
@@ -187,9 +188,9 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_Add()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
+        AnnotationLogEntry entry = new AnnotationLogEntry();
         storage.Add(entry);
-        LogEntry item = Assert.Single(storage);
+        ILogEntry item = Assert.Single(storage);
         Assert.Equal(entry.Key , item.Key);
         Assert.Equal(entry.Operation , storage[0].Operation);
         Assert.Equal(entry.Term , storage[0].Term);
@@ -199,13 +200,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_Clear()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries =
+        AnnotationLogEntry[] logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
 
         storage.AddRange(logEntries);
@@ -224,7 +225,7 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_Contains()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
+        AnnotationLogEntry entry = new AnnotationLogEntry();
         storage.Add(entry);
 #pragma warning disable xUnit2017
         Assert.True(storage.Contains(entry));  // testing Contains method, therefore ignore warning
@@ -235,9 +236,9 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_ContainsWithTestEntryExist()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        storage.Add(new LogEntry());
+        storage.Add(new AnnotationLogEntry());
 #pragma warning disable xUnit2017
-        Assert.False(storage.Contains(new LogEntry()));  // testing Contains method, therefore ignore warning
+        Assert.False(storage.Contains(new AnnotationLogEntry()));  // testing Contains method, therefore ignore warning
 #pragma warning restore xUnit2017
     }
 
@@ -251,15 +252,15 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_CopyTo(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
-        LogEntry[] logEntriesTo = new LogEntry[5 + index];
+        AnnotationLogEntry[] logEntriesTo = new AnnotationLogEntry[5 + index];
         storage.AddRange(logEntriesFrom);
         storage.CopyTo(logEntriesTo , index);
         for (int i = 0; i < index; i++)
@@ -276,15 +277,15 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_CopyToWithNegativeStartIndex_ThrowArgumentOutOfRangeException()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
-        LogEntry[] logEntriesTo = new LogEntry[5];
+        AnnotationLogEntry[] logEntriesTo = new AnnotationLogEntry[5];
         storage.AddRange(logEntriesFrom);
         Assert.Throws<ArgumentOutOfRangeException>(() => storage.CopyTo(logEntriesTo , -1));
     }
@@ -293,15 +294,15 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_CopyToWithStartIndexLargerThanOrEqualToCount_ThrowArgumentOutOfRangeException()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
-        LogEntry[] logEntriesTo = new LogEntry[5];
+        AnnotationLogEntry[] logEntriesTo = new AnnotationLogEntry[5];
         storage.AddRange(logEntriesFrom);
         Assert.Throws<ArgumentOutOfRangeException>(() => storage.CopyTo(logEntriesTo , -1));
     }
@@ -310,13 +311,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_IndexOf()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntriesFrom);
         Assert.Throws<ArgumentException>(() => storage.CopyTo(logEntriesFrom , logEntriesFrom.Length));
@@ -327,16 +328,16 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_IndexOfWithNonExistData_ReturnNegativeOne()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntriesFrom);
-        Assert.Equal(-1 , storage.IndexOf(new LogEntry()));
+        Assert.Equal(-1 , storage.IndexOf(new AnnotationLogEntry()));
     }
 
     [Theory]
@@ -348,13 +349,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_Insert(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry entry = new AnnotationLogEntry();
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntriesFrom);
         storage.Insert(index , entry);
@@ -367,13 +368,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_InsertWithInvalidIndex(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        LogEntry[] logEntriesFrom =
+        AnnotationLogEntry entry = new AnnotationLogEntry();
+        AnnotationLogEntry[] logEntriesFrom =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntriesFrom);
         Assert.Throws<ArgumentOutOfRangeException>(() => storage.Insert(index , entry));
@@ -388,13 +389,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveAtWithExistDate_StorageDoesNotConatinRemovedData(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        List<LogEntry> logEntries =
+        AnnotationLogEntry entry = new AnnotationLogEntry();
+        List<AnnotationLogEntry> logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         logEntries.Insert(index , entry);
         storage.AddRange(logEntries);
@@ -410,13 +411,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveAtWithInavlidRange_ThrowArgumentOutOfRangeException(int index)
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry[] logEntries1 =
+        AnnotationLogEntry[] logEntries1 =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntries1);
 
@@ -427,13 +428,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveWithExistDate_Success()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        LogEntry[] logEntries =
+        AnnotationLogEntry entry = new AnnotationLogEntry();
+        AnnotationLogEntry[] logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
             entry ,
         ];
         storage.AddRange(logEntries);
@@ -446,13 +447,13 @@ public class LogEntriesSqliteStorageTest
     private void LogEntriesSqliteStorageTest_RemoveWithNonExistDate_Failed()
     {
         LogEntriesSqliteStorage storage = new LogEntriesSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
-        LogEntry entry = new LogEntry();
-        LogEntry[] logEntries =
+        AnnotationLogEntry entry = new AnnotationLogEntry();
+        AnnotationLogEntry[] logEntries =
         [
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
-            new LogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
+            new AnnotationLogEntry() ,
         ];
         storage.AddRange(logEntries);
         Assert.DoesNotContain(entry , storage);

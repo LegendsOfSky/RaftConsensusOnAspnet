@@ -1,9 +1,9 @@
-using RaftConsensusOnAspnet.RaftConsensus.Core;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using System.CommandLine;
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
+using RaftConsensusOnAspnet.RaftConsensus.Core;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Traces;
 using RaftConsensusOnAspnet.RaftConsensus.Models.Config.Clusters;
 using RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
@@ -77,7 +77,7 @@ public class Program
         };
         #endregion
 
-        RootCommand rootCommand = new RootCommand()
+        RootCommand rootCommand = new RootCommand
         {
             Options =
             {
@@ -88,7 +88,7 @@ public class Program
             } ,
         };
         rootCommand.SetAction(
-                async parseResult =>
+                (Func<ParseResult , Task>)(async parseResult =>
                 {
                     IConfigurationSection storage = builder.Configuration.GetSection("Storage");
 
@@ -103,16 +103,16 @@ public class Program
                         debugTraceListeners.Add(new AlignedTraceListener($"{logPath}/debug-{DateTime.Today:yyyy-MM-dd}.logs"));
                     }
                     else
-                        standardTraceListeners.Add(new AlignedTraceListener(Console.Out));;
+                        standardTraceListeners.Add(new AlignedTraceListener(Console.Out));
                     #endregion
 
                     #region Bind data storages
-                    string dataPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, storage["DataPath"] ?? "data"));
+                    string dataPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory , storage["DataPath"] ?? "data"));
                     Directory.CreateDirectory(dataPath);
                     #endregion
 
                     #region Bind config storages
-                    string configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, storage["DataPath"] ?? "configs"));
+                    string configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory , storage["DataPath"] ?? "configs"));
                     Directory.CreateDirectory(configPath);
                     #endregion
 
@@ -164,20 +164,24 @@ public class Program
                     #endregion
 
                     #region Bind endpoint to bussiness logic
-                    app.MapDelete("/api/node" , (IHostApplicationLifetime lifetime) =>  // WARNING: keep this API hide behind proxy
-                        {
-                            s_RaftNode?.SignalStop();
-                            lifetime.StopApplication();
-                            return Results.Ok("Shutting down");
-                        })
-                        .WithName("StopRaftNode");
+                    app.MapDelete(
+                            "/api/node" ,
+                            (IHostApplicationLifetime lifetime) =>  // WARNING: keep this API hide behind proxy
+                            {
+                                s_RaftNode?.SignalStop();
+                                lifetime.StopApplication();
+                                return Results.Ok("Shutting down");
+                            }
+                        )
+                       .WithName("StopRaftNode");
                     app.MapPost(
-                            "/api/node/election-timeout-interval" , (int newValue) => s_RaftNode.SetElectionTimeoutInterval(newValue)
+                            "/api/node/election-timeout-interval" ,
+                            (int newValue) => s_RaftNode.SetElectionTimeoutInterval(newValue)
                         ).WithName("ModifyElectionTimeoutInterval");
                     app.MapPatch(
                             "/api/node/entries" ,
                             object (Guid requestId , Guid requesterId , int requesterTerm ,
-                                    int previousLogIndex , int previousLogTerm , int leaderCommit , IReadOnlyList<LogEntry> entries)
+                                    int previousLogIndex , int previousLogTerm , int leaderCommit , IReadOnlyList<ILogEntry> entries)
                                 => !s_ClusterInfo.Nodes.Exists(node => node.NodeId == requesterId)
                                     ? Results.Unauthorized()
                                     : s_RaftNode.HandleAppendEntries(
@@ -195,7 +199,8 @@ public class Program
                                         )
                         ).WithName("AppendEntries");
                     app.MapPost(
-                            "/api/node/heart-beat-interval" , (int newValue) => s_RaftNode.SetHeartBeatInterval(newValue)
+                            "/api/node/heart-beat-interval" ,
+                            (int newValue) => s_RaftNode.SetHeartBeatInterval(newValue)
                         ).WithName("ModifyHeartBeatInterval");
                     app.MapPatch(
                             "/api/node/vote" ,
@@ -220,7 +225,7 @@ public class Program
                     Task appRunning = app.RunAsync();
                     await raftWorking;
                     await appRunning;
-                }
+                })
             );
 
         return rootCommand.Parse(args).Invoke();
@@ -232,11 +237,11 @@ public class Program
         string clusterFilePath = Path.Combine(contentRoot , "configs" , "cluster.settings.json");
         string sampleFilePath  = Path.Combine(contentRoot , "configs" , "sample.cluster.settings.json");
         if (File.Exists(clusterFilePath))
-            builder.Configuration.AddJsonFile(clusterFilePath , optional: false , reloadOnChange: true);
+            builder.Configuration.AddJsonFile(clusterFilePath , false , true);
         else if (File.Exists(sampleFilePath))
         {
             Trace.TraceWarning("Missing cluster config. Fallback to sample config.");
-            builder.Configuration.AddJsonFile(sampleFilePath , optional: false , reloadOnChange: true);
+            builder.Configuration.AddJsonFile(sampleFilePath , false , true);
         }
         else Trace.TraceError("Missing cluster settings.");
     }

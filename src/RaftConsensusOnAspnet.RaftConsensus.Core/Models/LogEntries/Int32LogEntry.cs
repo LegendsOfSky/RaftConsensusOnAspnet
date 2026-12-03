@@ -1,33 +1,55 @@
+using System.Diagnostics.CodeAnalysis;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
+
+
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 
-public class Int32LogEntry : LogEntry
+public record Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegistrable
 {
-    public int? Value { get; init; }
+    public Guid Guid { get; }
+    public string? Key { get; }
+    public string? LogType => GetLogType();
+    public LogEntryOperation Operation { get; }
+    public int Term { get; }
 
-    public new const string LogType = "Int32";
+    public int? Value { get; }
 
 
-    static Int32LogEntry()
+    public Int32LogEntry(int term , LogEntryOperation operation , string key , int? value) : this(Guid.NewGuid(), term, operation, key, value) { }
+
+    public Int32LogEntry(Guid guid , int term , LogEntryOperation operation , string? key , int? value)
     {
-        s_parsingFunctions[LogType] = Parse;
-    }
+        ArgumentOutOfRangeException.ThrowIfLessThan(term , 0);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        if (operation == LogEntryOperation.None)
+            throw new ArgumentOutOfRangeException(nameof(operation));
+        if (operation == LogEntryOperation.Put)
+            ArgumentNullException.ThrowIfNull(value);
 
-    public Int32LogEntry(int term , LogEntryOperation operation , string key , int? value)
-    {
-        Term = term;
-        Guid = Guid.NewGuid();
+        (Guid , Term) = (guid , term);
         (Operation , Key , Value) = (operation , key , value);
     }
 
-    public Int32LogEntry(Guid guid , int term , LogEntryOperation operation , string key , int? value)
+
+    public static Int32LogEntry Create(Guid guidIn , int term , LogEntryOperation operation , string? key , object? value)
     {
-        (Guid , Term , Operation) = (guid , term , operation);
-        (Key , Value) = (key , value);
+        return value switch
+        {
+            null  => new Int32LogEntry(guidIn , term , operation , key , null) ,
+            int i => new Int32LogEntry(guidIn , term , operation , key , i   ) ,
+            _     => throw new ArgumentException($"Invalid type of value. Expect int but get {value.GetType()}" , nameof(value))
+        };
     }
 
+    public static string GetLogType() => "Int32";
 
-    public new static LogEntry Parse(
-        Guid guidIn , int term , LogEntryOperation operation , string _ , string? key , string? serializedValue)
+    /// <inheritdoc />
+    public static ObjectInitializeDelegateHandler GetInitializer() => Create;
+
+    /// <inheritdoc />
+    public static LogEntryParserDelegateHandler GetParser() => Parse;
+
+    public static Int32LogEntry Parse(Guid guidIn , int term , LogEntryOperation operation , string? key , string? serializedValue)
         => key is null
             ? throw new ArgumentNullException(nameof(key))
             : operation is LogEntryOperation.None or LogEntryOperation.Delete
@@ -37,30 +59,24 @@ public class Int32LogEntry : LogEntry
                     : new Int32LogEntry(guidIn , term , operation , key , int.Parse(serializedValue));
 
     /// <inheritdoc />
-    public override object? GetValue() => Value;
-
-    /// <inheritdoc />
-    public override string GetLogType() => LogType;
-
-    /// <inheritdoc />
-    public override string? SerializeValue() => Value?.ToString();
-
-    /// <inheritdoc />
-    public override string ToString() => Operation == LogEntryOperation.None
-        ? base.ToString()
-        : $"Term {Term}: <{Key}: {(Value is null ? "Null" : Value)}>";
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj)
-    {
-        return obj is Int32LogEntry comparingEntry
-            && Guid      == comparingEntry.Guid
-            && Term      == comparingEntry.Term
-            && Key       == comparingEntry.Key
-            && Operation == comparingEntry.Operation
-            && Value     == comparingEntry.Value;
-    }
+    public static Type GetValueType() => typeof(int);
 
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Guid);
+
+    public object? GetValue() => Value;
+
+    /// <inheritdoc />
+    public string? SerializeValue() => Value?.ToString();
+
+    /// <inheritdoc />
+    [ExcludeFromCodeCoverage]
+    public override string ToString()
+        => Operation switch
+           {
+               LogEntryOperation.Put    => $"Term {Term}: Put <{Key}: {Value}>" ,
+               LogEntryOperation.Delete => $"Term {Term}: Delete <{Key}>" ,
+               LogEntryOperation.None   => $"Term {Term}: No operation" ,
+               _                        => throw new ArgumentOutOfRangeException() ,
+           };
 }

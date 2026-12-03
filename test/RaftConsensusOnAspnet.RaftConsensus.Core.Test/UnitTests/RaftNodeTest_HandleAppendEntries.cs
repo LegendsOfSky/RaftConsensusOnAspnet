@@ -177,7 +177,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry(Guid.NewGuid() , node.CurrentTerm + 1 , LogEntryOperation.None , null)] ,
+                        Entries = [new AnnotationLogEntry(Guid.NewGuid() , node.CurrentTerm + 1 , LogEntryOperation.None , null)] ,
                     }
                 );
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
@@ -309,16 +309,16 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                         PreviousLogTerm = 0 ,
                         Entries =
                         [
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
                         ] ,
                     }
                 );
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(4 , node.LogEntries.Count);
             Assert.Equal(1 , node.CurrentTerm);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
+            foreach (AnnotationLogEntry entry in node.LogEntries.Skip(1))
                 Assert.Equal(1 , entry.Term);
 
             reply = node.HandleAppendEntries(
@@ -334,14 +334,14 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                         PreviousLogTerm = 0 ,
                         Entries =
                         [
-                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 2 , LogEntryOperation.None , null) ,
                         ] ,
                     }
                 );
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(3 , node.LogEntries.Count);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
+            foreach (AnnotationLogEntry entry in node.LogEntries.Skip(1))
                 Assert.Equal(2 , entry.Term);
 
             reply = node.HandleAppendEntries(
@@ -407,16 +407,16 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                         PreviousLogTerm = 0 ,
                         Entries =
                         [
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
-                            new LogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
+                            new AnnotationLogEntry(Guid.NewGuid() , 1 , LogEntryOperation.None , null) ,
                         ] ,
                     }
                 );
             Assert.True(reply.AppendSuccess , "Expect append entries success, but failed.");
             Assert.Equal(4 , node.LogEntries.Count);
             Assert.Equal(1 , node.CurrentTerm);
-            foreach (LogEntry entry in node.LogEntries.Skip(1))
+            foreach (AnnotationLogEntry entry in node.LogEntries.Skip(1))
                 Assert.Equal(1 , entry.Term);
 
             node.SignalStop();
@@ -467,7 +467,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry()] ,
                     }
                 );
             Assert.False(reply.AppendSuccess , "Expect append entries failed, but succeeded.");

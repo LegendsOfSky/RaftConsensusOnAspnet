@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.Fakes.Data;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Test.TestHelpers;
@@ -26,11 +27,11 @@ public class RaftNodeTest
     }
 
 
-    protected static Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>
+    protected static Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>
         CreateAppendEntriesToOtherNodesWithAlwaysSuccessFunction(
             RaftNode node , Guid[] replierIds ,
-            Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
-            Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
+            Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
+            Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
         => async (requestId , requesterId , commitIndex , logEntries , nextIndexes) =>
         {
             if (preAppendCallbackFunction is not null)
@@ -52,11 +53,11 @@ public class RaftNodeTest
                 await postAppendCallbackFunction.Invoke(requestId , requesterId , commitIndex , logEntries , nextIndexes);
         };
 
-    protected static Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>
+    protected static Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>
         CreateAppendEntriesToOtherNodesFunction(
             RaftNode node , Guid[] replierIds , Func<Task<bool>> isAppendSuccessCallbackFunction ,
-            Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
-            Func<Guid , Guid , int , IReadOnlyList<LogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
+            Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>? preAppendCallbackFunction ,
+            Func<Guid , Guid , int , IReadOnlyList<ILogEntry> , IReadOnlyDictionary<Guid , int> , Task>? postAppendCallbackFunction)
         => async (requestId , requesterId , commitIndex , logEntries , nextIndexes) =>
         {
             if (preAppendCallbackFunction is not null)

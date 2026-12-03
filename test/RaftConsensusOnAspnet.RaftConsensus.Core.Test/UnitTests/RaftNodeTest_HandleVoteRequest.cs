@@ -52,7 +52,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry()] ,
                     }
                 );
             Assert.Equal(2 , node.CurrentTerm);
@@ -109,7 +109,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry()] ,
                     }
                 );
             Assert.Equal(2 , node.CurrentTerm);
@@ -166,7 +166,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry()] ,
                     }
                 );
             Assert.Equal(2 , node.CurrentTerm);
@@ -227,7 +227,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry() , new LogEntry() , new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry() , new AnnotationLogEntry() , new AnnotationLogEntry()] ,
                     }
                 );
             Assert.True(appendEntriesReply.AppendSuccess , "Expect append entries success, but failed.");
@@ -292,7 +292,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry() , new LogEntry() , new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry() , new AnnotationLogEntry() , new AnnotationLogEntry()] ,
                     }
                 );
             Assert.True(appendEntriesReply.AppendSuccess , "Expect append entries success, but failed.");
@@ -370,7 +370,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
                         LeaderCommit = 0 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry() , new LogEntry() , new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry() , new AnnotationLogEntry() , new AnnotationLogEntry()] ,
                     }
                 );
             Assert.True(appendEntriesReply.AppendSuccess , "Expect append entries success, but failed.");

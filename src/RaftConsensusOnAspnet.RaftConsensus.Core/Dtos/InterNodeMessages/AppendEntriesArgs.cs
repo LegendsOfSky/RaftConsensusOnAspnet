@@ -1,4 +1,4 @@
-﻿using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+﻿using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
@@ -32,5 +32,5 @@ public record AppendEntriesArgs : RequestMessageBase
             field = value;
         }
     }
-    public required IReadOnlyList<LogEntry> Entries { get; set; }
+    public required IReadOnlyList<ILogEntry> Entries { get; set; }
 }
