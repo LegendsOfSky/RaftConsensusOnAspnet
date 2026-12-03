@@ -88,7 +88,7 @@ public class Program
             } ,
         };
         rootCommand.SetAction(
-                async parseResult =>
+                (Func<ParseResult , Task>)(async parseResult =>
                 {
                     IConfigurationSection storage = builder.Configuration.GetSection("Storage");
 
