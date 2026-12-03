@@ -164,7 +164,7 @@ public class RaftNode
         standardTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
         debugTrace.TraceEvent(TraceEventType.Start , 0 , "Raft node start.");
         if (persistentLogEntriesStorage.Count == 0)
-            persistentLogEntriesStorage.Add(new AnnotationLogEntry { Term = 0 });
+            persistentLogEntriesStorage.Add(new AnnotationLogEntry(0 , LogEntryOperation.None , null));
         Role = NodeRole.Follower;
         while (!raftState.stopSignalTcs.Task.IsCompleted)
             switch (Role)

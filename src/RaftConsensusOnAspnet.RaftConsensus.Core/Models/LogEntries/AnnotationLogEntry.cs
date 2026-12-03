@@ -10,7 +10,7 @@ public record AnnotationLogEntry : ILogEntry , ILogEntryParserRegistrable
     public Guid Guid { get; }
     public string? LogType => GetLogType();
     public string? Key { get; }
-    public int Term { get; internal set; }  // TODO remove internal set
+    public int Term { get; }
     public LogEntryOperation Operation { get; }
 
 
