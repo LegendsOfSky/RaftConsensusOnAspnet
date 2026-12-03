@@ -48,8 +48,7 @@ public record Int32LogEntry : ILogEntryValue<int> , ILogEntryParserRegistrable
     /// <inheritdoc />
     public static LogEntryParserDelegateHandler GetParser() => Parse;
 
-    public static Int32LogEntry Parse(
-        Guid guidIn , int term , LogEntryOperation operation , string? key , string? serializedValue)
+    public static Int32LogEntry Parse(Guid guidIn , int term , LogEntryOperation operation , string? key , string? serializedValue)
         => key is null
             ? throw new ArgumentNullException(nameof(key))
             : operation is LogEntryOperation.None or LogEntryOperation.Delete
