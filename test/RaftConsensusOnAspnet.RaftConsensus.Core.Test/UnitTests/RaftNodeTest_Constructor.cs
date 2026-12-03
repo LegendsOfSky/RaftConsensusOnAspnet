@@ -221,7 +221,7 @@ public class RaftNodeTest_Constructor : RaftNodeTest
                         LeaderCommit = 2 ,
                         PreviousLogIndex = 0 ,
                         PreviousLogTerm = 0 ,
-                        Entries = [new LogEntry()] ,
+                        Entries = [new AnnotationLogEntry()] ,
                     }
                 );
             Assert.True(reply.AppendSuccess);

@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using RaftConsensusOnAspnet.RaftConsensus.Core;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
-using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
 
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
@@ -25,7 +25,7 @@ public class AppendEntriesRequestSender
 
 
     public async Task SendAppendEntriesRequestAsync(
-        Guid requestId , Guid requesterId , int commitIndex , IReadOnlyList<LogEntry> logEntries , IReadOnlyDictionary<Guid , int> nextIndexes)
+        Guid requestId , Guid requesterId , int commitIndex , IReadOnlyList<ILogEntry> logEntries , IReadOnlyDictionary<Guid , int> nextIndexes)
     {
         HttpClient client = httpClientFactory.CreateClient(ClientName);
         int nextIndex = nextIndexes.TryGetValue(HostNode.NodeId , out int i) ? i : nextIndexes[Guid.Empty];
@@ -37,7 +37,7 @@ public class AppendEntriesRequestSender
                 $"&previousLogIndex={nextIndex - 1}" +
                 $"&previousLogTerm={logEntries[nextIndex - 1].Term}" +
                 $"&leaderCommit={commitIndex}" ,
-                (IReadOnlyList<LogEntry>)[.. logEntries.Skip(nextIndex)]
+                (IReadOnlyList<ILogEntry>)[.. logEntries.Skip(nextIndex)]
             );
         response.EnsureSuccessStatusCode();
 
