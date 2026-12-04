@@ -28,17 +28,17 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
 
     private const string TableName = "RaftNodeState";
 
-    private readonly IDbConnectionCreator sqliteConnectionCreator;
+    private readonly ISqliteConnectionCreator sqliteConnectionCreator;
     private readonly TraceSource debugTrace;
     private readonly TraceSource standardTrace;
     private int? _currentTerm;
     private (Guid VoteFor , int TermOfVote)? _voteFor;
 
 
-    public RaftNodeMetadataSqliteStorage(IDbConnectionCreator dbConnectionCreatorIn ,  Guid nodeId ,
+    public RaftNodeMetadataSqliteStorage(ISqliteConnectionCreator sqliteConnectionCreatorIn ,  Guid nodeId ,
                                          IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
-        sqliteConnectionCreator = dbConnectionCreatorIn;
+        sqliteConnectionCreator = sqliteConnectionCreatorIn;
         CreateDatabaseSchemaIfNotExist();
 
         /* Setup logging */

@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
 [ExcludeFromCodeCoverage]
-public class SqliteConnectionCreator : IDbConnectionCreator
+public class SqliteConnectionCreator : ISqliteConnectionCreator
 {
     private string dbFilePath;
 

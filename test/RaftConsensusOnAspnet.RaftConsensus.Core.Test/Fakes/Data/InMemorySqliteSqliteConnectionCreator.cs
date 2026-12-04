@@ -3,14 +3,14 @@ using Microsoft.Data.Sqlite;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
 
-public class InMemorySqliteDbConnectionCreator : IDbConnectionCreator, IDisposable
+public class InMemorySqliteSqliteConnectionCreator : ISqliteConnectionCreator, IDisposable
 {
     private readonly string connectionString;
     private readonly SqliteConnection blockingConnection;
     private bool disposed;
 
 
-    public InMemorySqliteDbConnectionCreator()
+    public InMemorySqliteSqliteConnectionCreator()
     {
         // Unique name → completely isolated in-memory database
         connectionString = $"Data Source=InMemory_{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=false";

@@ -24,15 +24,15 @@ public class LogEntriesSqliteStorage : ILogEntriesPersistentStorage
         set => field = value is null ? null : field;
     }
 
-    private readonly IDbConnectionCreator sqliteConnectionCreator;
+    private readonly ISqliteConnectionCreator sqliteConnectionCreator;
     private readonly TraceSource debugTrace;
     private readonly TraceSource standardTrace;
 
 
-    public LogEntriesSqliteStorage(IDbConnectionCreator dbConnectionCreatorIn , Guid nodeId ,
+    public LogEntriesSqliteStorage(ISqliteConnectionCreator sqliteConnectionCreatorIn , Guid nodeId ,
                                    IEnumerable<TraceListener>? standardTraceListenersIn = null , IEnumerable<TraceListener>? debugTraceListenersIn = null)
     {
-        sqliteConnectionCreator = dbConnectionCreatorIn;
+        sqliteConnectionCreator = sqliteConnectionCreatorIn;
         using SqliteConnection connection = sqliteConnectionCreator.CreateAndSetupConnection();
         CreateTableForLogEntries(connection);
 

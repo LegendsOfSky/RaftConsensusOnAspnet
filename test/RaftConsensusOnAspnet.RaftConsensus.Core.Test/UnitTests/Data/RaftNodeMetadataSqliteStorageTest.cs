@@ -10,7 +10,7 @@ public class RaftNodeMetadataSqliteStorageTest
     [Fact]
     private void RaftNodeMetadataSqliteStorageTest_PropertyCurrentTerm_NothingThrowAndDurable()
     {
-        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteSqliteConnectionCreator() , Guid.NewGuid());
         for (int i = 0; i < 10; i++)
         {
             storage.CurrentTerm = i;
@@ -22,7 +22,7 @@ public class RaftNodeMetadataSqliteStorageTest
     [Fact]
     private void RaftNodeMetadataSqliteStorageTest_PropertyVoteInfo_NothingThrowAndDurable()
     {
-        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid());
+        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteSqliteConnectionCreator() , Guid.NewGuid());
         for (int i = 0; i < 10; i++)
         {
             Guid voteFor = Guid.NewGuid();
@@ -42,7 +42,7 @@ public class RaftNodeMetadataSqliteStorageTest
         int termOfVote = 4096;
         int currentTerm = 1024;
 
-        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteDbConnectionCreator() , Guid.NewGuid())
+        RaftNodeMetadataSqliteStorage storage = new RaftNodeMetadataSqliteStorage(new InMemorySqliteSqliteConnectionCreator() , Guid.NewGuid())
         {
             VoteInfo = (voteFor, currentTerm) ,
             CurrentTerm = currentTerm ,

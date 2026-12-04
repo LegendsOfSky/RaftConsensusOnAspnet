@@ -3,7 +3,7 @@
 
 namespace RaftConsensusOnAspnet.RaftConsensus.Core.Data;
 
-public interface IDbConnectionCreator
+public interface ISqliteConnectionCreator
 {
     public SqliteConnection CreateAndSetupConnection();
 }
