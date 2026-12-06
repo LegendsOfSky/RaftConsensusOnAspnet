@@ -320,13 +320,6 @@ public class RaftNode
 
         standardTrace.TraceEvent(TraceEventType.Information , 0 , $"Heart beat interval has been set to {heartBeatInterval}");
     }
-
-    public void UpdateRaftClusterNodeCount(int nodeCountIn)
-    {
-        nodeCount = nodeCountIn;
-        changeNodeCountTcs.TrySetResult();
-        changeNodeCountTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-    }
     #endregion
 
     #region Inter-node API
