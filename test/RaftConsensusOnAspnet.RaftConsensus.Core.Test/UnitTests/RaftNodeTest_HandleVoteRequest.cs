@@ -665,8 +665,8 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
     {
         const int ElectionTimeoutInterval = 500;
         const int HeartBeatInterval = int.MaxValue;
-        const int MaxTestTimeForCandidateNodeTest = (ElectionTimeoutInterval + DatabaseCommitBufferPeriod + ExtendedPeriod) * OvertimeFactor;
-        const int MaxTestTimeForLeaderNodeTest = (ElectionTimeoutInterval * 2 + DatabaseCommitBufferPeriod + ExtendedPeriod) * OvertimeFactor;
+        const int MaxTestTimeForCandidateNodeTest = (ElectionTimeoutInterval + ExtendedPeriod) * OvertimeFactor;
+        const int MaxTestTimeForLeaderNodeTest = (ElectionTimeoutInterval * 2 + ExtendedPeriod) * OvertimeFactor;
         const int NodeCount = 3;
         const string SecondGuidFragment = "fb87";
 
@@ -709,7 +709,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await nodeBecomeCandidateTcs.Task;
             Assert.Equal(NodeRole.Candidate , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
-            await Task.Delay(DatabaseCommitBufferPeriod);
+            await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
             node.SignalStop();
@@ -736,7 +736,7 @@ public class RaftNodeTest_HandleVoteRequest : RaftNodeTest
             await nodeBecomeLeaderTcs.Task;
             Assert.Equal(NodeRole.Leader , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
-            await Task.Delay(DatabaseCommitBufferPeriod);
+            await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
             node.SignalStop();

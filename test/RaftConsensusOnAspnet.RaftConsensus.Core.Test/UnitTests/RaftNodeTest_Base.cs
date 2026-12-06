@@ -56,7 +56,7 @@ public class RaftNodeTest_Base : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             AppendEntriesReply reply = SendHeartBeat(node , node2Id , node.CurrentTerm);
             Assert.True(reply.AppendSuccess , "Expect append success, but failed.");
-            await Task.Delay(DatabaseCommitBufferPeriod);
+            await Task.Delay(TestEvaluateWindow);
             Assert.Equal(NodeRole.Follower , node.Role);
 
             node.SignalStop();

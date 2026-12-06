@@ -10,7 +10,6 @@ namespace RaftConsensusOnAspnet.RaftConsensus.Core.Test.UnitTests;
 
 public class RaftNodeTest
 {
-    protected const int DatabaseCommitBufferPeriod = 200;
     protected const int ExtendedPeriod = 500;
     protected const int MaxTimeDeviation = 500;
     protected const int OvertimeFactor = 2;
