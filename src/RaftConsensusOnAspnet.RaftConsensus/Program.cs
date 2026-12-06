@@ -193,6 +193,14 @@ public static class Program
                                 };
                             }
                         ).WithName("DeleteEntry");
+                    app.MapGet(
+                            "/api/node/entry/{key}" ,
+                            (string key) =>
+                            {
+                                (bool success , _ , object? value) = s_RaftNode.GetValue(key);
+                                return success && value is not null ? value : Results.NotFound();
+                            }
+                        ).WithName("GetEntry");
                     app.MapPut(
                             "/api/node/entry/{key}" ,
                             async (string key , object value) =>
