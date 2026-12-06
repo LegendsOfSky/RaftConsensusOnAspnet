@@ -237,11 +237,11 @@ public class Program
         string clusterFilePath = Path.Combine(contentRoot , "configs" , "cluster.settings.json");
         string sampleFilePath  = Path.Combine(contentRoot , "configs" , "sample.cluster.settings.json");
         if (File.Exists(clusterFilePath))
-            builder.Configuration.AddJsonFile(clusterFilePath , false , true);
+            builder.Configuration.AddJsonFile(clusterFilePath , false , false);
         else if (File.Exists(sampleFilePath))
         {
             Trace.TraceWarning("Missing cluster config. Fallback to sample config.");
-            builder.Configuration.AddJsonFile(sampleFilePath , false , true);
+            builder.Configuration.AddJsonFile(sampleFilePath , false , false);
         }
         else Trace.TraceError("Missing cluster settings.");
     }
