@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using RaftConsensusOnAspnet.RaftConsensus.Core;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Dtos.InterNodeMessages;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Interfaces;
+using RaftConsensusOnAspnet.RaftConsensus.Core.Models.LogEntries;
 using RaftConsensusOnAspnet.RaftConsensus.Core.Traces;
 using RaftConsensusOnAspnet.RaftConsensus.Models.Config.Clusters;
 using RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
@@ -178,6 +179,34 @@ public static class Program
                             "/api/node/election-timeout-interval" ,
                             (int newValue) => s_RaftNode.SetElectionTimeoutInterval(newValue)
                         ).WithName("ModifyElectionTimeoutInterval");
+                    app.MapDelete(
+                            "/api/node/entry/{key}" ,
+                            async (string key , object value) =>
+                            {
+                                (bool success , bool wrongNode , bool? keyFound) = await s_RaftNode.ProposeAsync(LogEntryOperation.Delete , key , value);
+                                return (success , wrongNode , keyFound) switch
+                                {
+                                    (_     , true  , _    ) => Results.UnprocessableEntity("Wrong node") ,
+                                    (false , false , false) => Results.NotFound() ,
+                                    (true  , false , _    ) => Results.Ok() ,
+                                    _                       => Results.InternalServerError() ,
+                                };
+                            }
+                        ).WithName("DeleteEntry");
+                    app.MapPut(
+                            "/api/node/entry/{key}" ,
+                            async (string key , object value) =>
+                            {
+                                (bool success , bool wrongNode , bool? keyFound) = await s_RaftNode.ProposeAsync(LogEntryOperation.Put , key , value);
+                                return (success , wrongNode , keyFound) switch
+                                {
+                                    (_     , true  , _    ) => Results.UnprocessableEntity("Wrong node") ,
+                                    (false , false , false) => Results.NotFound() ,
+                                    (true  , false , _    ) => Results.Ok() ,
+                                    _                       => Results.InternalServerError() ,
+                                };
+                            }
+                        ).WithName("PutEntry");
                     app.MapPatch(
                             "/api/node/entries" ,
                             object (Guid requestId , Guid requesterId , int requesterTerm ,
