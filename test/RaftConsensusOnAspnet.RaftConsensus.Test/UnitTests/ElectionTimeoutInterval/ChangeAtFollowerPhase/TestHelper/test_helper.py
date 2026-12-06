@@ -51,7 +51,7 @@ process = subprocess.Popen(["python3" , "./request_handler.py"] , stdout=subproc
 
 ''' core test logic in here '''
 ELECTION_TIMEOUT_INTERVAL = 2
-request_sender.post_election_timeout_interval(IP , ELECTION_TIMEOUT_INTERVAL * 1000)
+request_sender.put_election_timeout_interval(IP , ELECTION_TIMEOUT_INTERVAL * 1000)
 sleep(ELECTION_TIMEOUT_INTERVAL)
 expect_time = datetime.now()
 actual_time = datetime.strptime(read_from_notification_pipe(pipe) , request_handler.TIME_FORMAT)

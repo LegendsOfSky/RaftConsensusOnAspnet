@@ -45,13 +45,13 @@ def patch_entries(ip, request_id, requester_id, requester_term, previous_log_ind
     return reply
 
 
-def post_heart_beat_interval(ip , interval):
+def put_heart_beat_interval(ip, interval):
     params = {'newValue': interval}
-    requests.post(f"{ip}/api/node/heart-beat-interval?{urllib.parse.urlencode(params)}")
+    requests.put(f"{ip}/api/node/heart-beat-interval?{urllib.parse.urlencode(params)}")
     return
 
 
-def post_election_timeout_interval(ip , interval):
+def put_election_timeout_interval(ip, interval):
     params = {'newValue': interval}
-    requests.post(f"{ip}/api/node/election-timeout-interval?{urllib.parse.urlencode(params)}")
+    requests.put(f"{ip}/api/node/election-timeout-interval?{urllib.parse.urlencode(params)}")
     return

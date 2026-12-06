@@ -51,13 +51,13 @@ process = subprocess.Popen(["python3" , "./request_handler.py"] , stdout=subproc
 
 ''' core test logic in here '''
 heart_beat_interval = 1.5
-request_sender.post_heart_beat_interval(IP , int(heart_beat_interval * 1000))
+request_sender.put_heart_beat_interval(IP , int(heart_beat_interval * 1000))
 election_timeout_interval = 2
-request_sender.post_election_timeout_interval(IP , int(election_timeout_interval * 1000))
+request_sender.put_election_timeout_interval(IP , int(election_timeout_interval * 1000))
 print(f"first recv: {read_from_notification_pipe(pipe)}")  # received vote requesting from node
 print(f"second recv: {read_from_notification_pipe(pipe)}")  # become raft leader
 election_timeout_interval = 1
-request_sender.post_election_timeout_interval(IP , int(election_timeout_interval * 1000))
+request_sender.put_election_timeout_interval(IP , int(election_timeout_interval * 1000))
 read_from_notification_pipe(pipe)
 sleep(heart_beat_interval)
 expect_time = datetime.now()

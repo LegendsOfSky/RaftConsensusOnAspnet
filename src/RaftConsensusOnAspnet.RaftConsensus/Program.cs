@@ -174,7 +174,7 @@ public class Program
                             }
                         )
                        .WithName("StopRaftNode");
-                    app.MapPost(
+                    app.MapPut(
                             "/api/node/election-timeout-interval" ,
                             (int newValue) => s_RaftNode.SetElectionTimeoutInterval(newValue)
                         ).WithName("ModifyElectionTimeoutInterval");
@@ -198,7 +198,7 @@ public class Program
                                             }
                                         )
                         ).WithName("AppendEntries");
-                    app.MapPost(
+                    app.MapPut(
                             "/api/node/heart-beat-interval" ,
                             (int newValue) => s_RaftNode.SetHeartBeatInterval(newValue)
                         ).WithName("ModifyHeartBeatInterval");
@@ -225,7 +225,7 @@ public class Program
                     Task appRunning = app.RunAsync();
                     await raftWorking;
                     await appRunning;
-                })
+                }
             );
 
         return rootCommand.Parse(args).Invoke();
