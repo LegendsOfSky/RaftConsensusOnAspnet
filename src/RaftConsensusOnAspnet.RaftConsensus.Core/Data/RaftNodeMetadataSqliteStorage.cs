@@ -26,6 +26,9 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
         }
     }
 
+    private const string DbKeyCurrentTerm = "CurrentTerm";
+    private const string DbKeyTermOfVote = "TermOfVote";
+    private const string DbKeyVoteFor = "VoteFor";
     private const string TableName = "RaftNodeState";
 
     private readonly ISqliteConnectionCreator sqliteConnectionCreator;
@@ -83,7 +86,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                 $"""
                 SELECT Value
                 FROM {TableName}
-                WHERE Key = 'CurrentTerm';
+                WHERE Key = '{DbKeyCurrentTerm}';
                 """ , connection
             );
         using SqliteDataReader reader = getCurrentTerm.ExecuteReader();
@@ -97,7 +100,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                 $"""
                 SELECT Key , Value
                 FROM {TableName}
-                WHERE Key = 'VoteFor' OR Key = 'TermOfVote';
+                WHERE Key = '{DbKeyVoteFor}' OR Key = '{DbKeyTermOfVote}';
                 """ , connection
             );
         using SqliteDataReader reader = getVoteInfo.ExecuteReader();
@@ -105,9 +108,9 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
         while (reader.Read())
         {
             string key = reader.GetString(0);
-            if (key == "VoteFor")
+            if (key == DbKeyVoteFor)
                 voteFor = reader.GetGuid(1);
-            else if (key == "TermOfVote")
+            else if (key == DbKeyTermOfVote)
                 termOfVote = int.Parse(reader.GetString(1));
         }
         return voteFor == Guid.Empty || termOfVote == -1
@@ -125,7 +128,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                     $"""
                     SELECT Key , Value
                     FROM {TableName}
-                    WHERE Key = 'CurrentTerm';
+                    WHERE Key = '{DbKeyCurrentTerm}';
                     """ , connection , transaction
                 );
             using SqliteDataReader reader = getCurrentTerm.ExecuteReader();
@@ -135,11 +138,11 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                         ? $"""
                             UPDATE RaftNodeState
                             SET Value = '{currentTerm}'
-                            WHERE Key = 'CurrentTerm';
+                            WHERE Key = '{DbKeyCurrentTerm}';
                             """
                         : $"""
                             INSERT INTO RaftNodeState (Key , Value)
-                            VALUES ('CurrentTerm' , '{CurrentTerm}');
+                            VALUES ('{DbKeyCurrentTerm}' , '{CurrentTerm}');
                             """ ,
                     connection , transaction
                 );
@@ -165,7 +168,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                     $"""
                     SELECT Key
                     FROM {TableName}
-                    WHERE Key = 'VoteFor';
+                    WHERE Key = '{DbKeyVoteFor}';
                     """ , connection , transaction
                 );
             using SqliteDataReader getVoteForReader = getVoteFor.ExecuteReader();
@@ -174,11 +177,11 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                         ?  $"""
                             UPDATE {TableName}
                             SET Value = '{voteFor}'
-                            WHERE Key = 'VoteFor';
+                            WHERE Key = '{DbKeyVoteFor}';
                             """
                         :  $"""
                             INSERT INTO {TableName} (Key , Value)
-                            VALUES ('VoteFor' , '{voteFor}');
+                            VALUES ('{DbKeyVoteFor}' , '{voteFor}');
                             """ ,
                     connection , transaction
                 );
@@ -188,7 +191,7 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                     $"""
                     SELECT Key
                     FROM {TableName}
-                    WHERE Key = 'TermOfVote';
+                    WHERE Key = '{DbKeyTermOfVote}';
                     """ , connection , transaction
                 );
             using SqliteDataReader getTermOfVoteReader = getTermOfVote.ExecuteReader();
@@ -197,11 +200,11 @@ public class RaftNodeMetadataSqliteStorage : IRaftNodeMetadataPersistentStorage
                         ? $"""
                             UPDATE {TableName}
                             SET Value = '{termOfVote}'
-                            WHERE Key = 'TermOfVote';
+                            WHERE Key = '{DbKeyTermOfVote}';
                             """
                         : $"""
                             INSERT INTO {TableName} (Key , Value)
-                            VALUES ('TermOfVote' , '{termOfVote}');
+                            VALUES ('{DbKeyTermOfVote}' , '{termOfVote}');
                             """ ,
                     connection , transaction
                 );
