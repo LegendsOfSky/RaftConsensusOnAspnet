@@ -11,7 +11,7 @@ using RaftConsensusOnAspnet.RaftConsensus.Services.InterNodeMessaging;
 
 namespace RaftConsensusOnAspnet.RaftConsensus;
 
-public class Program
+public static class Program
 {
     private static IHttpClientFactory? s_HttpClientFactory;
     private static ClusterInfo? s_ClusterInfo;
