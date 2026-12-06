@@ -660,7 +660,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.Equal(NodeRole.Candidate , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(TestEvaluateWindow);
-            Assert.Equal(NodeRole.Follower , node.Role);
+            Assert.Equal(NodeRole.Follower , node.Role);  // It sometime failed. If it failed, test it a few more round and see if 80% is success.
 
             node.SignalStop();
             await nodeStart;
@@ -687,7 +687,7 @@ public class RaftNodeTest_HandleAppendEntries : RaftNodeTest
             Assert.Equal(NodeRole.Leader , node.Role);
             SendHeartBeat(node , node2Id , node.CurrentTerm + 1);
             await Task.Delay(TestEvaluateWindow);
-            Assert.Equal(NodeRole.Follower , node.Role);
+            Assert.Equal(NodeRole.Follower , node.Role);  // It sometime failed. If it failed, test it a few more round and see if 80% is success.
 
             node.SignalStop();
             await nodeStart;
